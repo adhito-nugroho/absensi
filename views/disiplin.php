@@ -17,6 +17,7 @@ foreach ($baris as $b) {
     $rupiahKategori['cuti'] += (int) $b['cuti_rupiah'];
     $rupiahKategori['berakhlak'] += (int) $b['berakhlak_rupiah'];
 }
+$rpClass = $semuaRupiahNol ? 'hidden' : '';
 ?>
 <div class="page-header">
   <div>
@@ -186,11 +187,19 @@ foreach ($baris as $b) {
         Akhir pekan diabaikan.
       </p>
     </div>
-    <div class="filter-box">
-      <?= ikon('search', 'filter-icon') ?>
-      <input type="search" class="input input-search" placeholder="Cari nama atau NIP..."
-             data-table-filter="#tabel-disiplin" data-filter-empty="#disiplin-kosong"
-             aria-label="Cari pegawai">
+    <div class="flex flex-wrap items-center gap-2">
+      <label class="chip cursor-pointer select-none gap-2" for="toggle-rupiah"
+             title="Kolom Rp disembunyikan otomatis bila semua bobot masih 0">
+        <input type="checkbox" id="toggle-rupiah" class="h-3.5 w-3.5 accent-brand-600"
+               <?= $semuaRupiahNol ? '' : 'checked' ?>>
+        Tampilkan Rp
+      </label>
+      <div class="filter-box">
+        <?= ikon('search', 'filter-icon') ?>
+        <input type="search" class="input input-search" placeholder="Cari nama atau NIP..."
+               data-table-filter="#tabel-disiplin" data-filter-empty="#disiplin-kosong"
+               aria-label="Cari pegawai">
+      </div>
     </div>
   </div>
 
@@ -200,21 +209,22 @@ foreach ($baris as $b) {
         <tr>
           <th rowspan="2" class="whitespace-nowrap border-b border-slate-200 text-left">Nama</th>
           <th rowspan="2" class="whitespace-nowrap border-b border-l border-slate-200 text-left">Jenis</th>
-          <th colspan="2" class="border-b border-l border-slate-200 text-center">Tidak masuk<br>tanpa ket.</th>
-          <th colspan="2" class="border-b border-l border-slate-200 text-center">Lupa absen<br>tanpa TTD</th>
-          <th colspan="2" class="border-b border-l border-slate-200 text-center">Tidak apel /<br>upacara / senam</th>
-          <th colspan="2" class="border-b border-l border-slate-200 text-center">Telat &ge; 90<br>menit/hari</th>
-          <th colspan="2" class="border-b border-l border-slate-200 text-center">Telat &lt; 90<br>menit (total)</th>
-          <th colspan="2" class="border-b border-l border-slate-200 text-center">Cuti di luar<br>cuti tahunan</th>
-          <th colspan="3" class="border-b border-l border-slate-200 text-center">Perilaku berakhlak</th>
+          <th colspan="<?= $semuaRupiahNol ? 1 : 2 ?>" data-rupiah-grup data-colspan-asli="2" class="border-b border-l border-slate-200 text-center">Tidak masuk<br>tanpa ket.</th>
+          <th colspan="<?= $semuaRupiahNol ? 1 : 2 ?>" data-rupiah-grup data-colspan-asli="2" class="border-b border-l border-slate-200 text-center">Lupa absen<br>tanpa TTD</th>
+          <th colspan="<?= $semuaRupiahNol ? 1 : 2 ?>" data-rupiah-grup data-colspan-asli="2" class="border-b border-l border-slate-200 text-center">Tidak apel /<br>upacara / senam</th>
+          <th colspan="<?= $semuaRupiahNol ? 1 : 2 ?>" data-rupiah-grup data-colspan-asli="2" class="border-b border-l border-slate-200 text-center">Telat &ge; 90<br>menit/hari</th>
+          <th colspan="<?= $semuaRupiahNol ? 1 : 2 ?>" data-rupiah-grup data-colspan-asli="2" class="border-b border-l border-slate-200 text-center">Telat &lt; 90<br>menit (total)</th>
+          <th colspan="<?= $semuaRupiahNol ? 1 : 2 ?>" data-rupiah-grup data-colspan-asli="2" class="border-b border-l border-slate-200 text-center">Cuti di luar<br>cuti tahunan</th>
+          <th colspan="<?= $semuaRupiahNol ? 2 : 3 ?>" data-rupiah-grup data-colspan-asli="3" class="border-b border-l border-slate-200 text-center">Perilaku berakhlak</th>
         </tr>
         <tr>
           <?php foreach (['Kali', 'Rp', 'Kali', 'Rp', 'Kali', 'Rp', 'Hari', 'Rp', 'Menit', 'Rp', 'Hari', 'Rp'] as $label): ?>
-            <th class="border-b border-l border-slate-200 py-1.5 text-center text-[9px]"><?= $label ?></th>
+            <th class="border-b border-l border-slate-200 py-1.5 text-center text-[9px] <?= $label === 'Rp' ? $rpClass : '' ?>"
+                <?= $label === 'Rp' ? 'data-kolom-rupiah' : '' ?>><?= $label ?></th>
           <?php endforeach; ?>
           <th class="border-b border-l border-slate-200 py-1.5 text-center text-[9px]">Kriteria</th>
           <th class="border-b border-l border-slate-200 py-1.5 text-center text-[9px]">%</th>
-          <th class="border-b border-l border-slate-200 py-1.5 text-center text-[9px]">Rp</th>
+          <th class="border-b border-l border-slate-200 py-1.5 text-center text-[9px] <?= $rpClass ?>" data-kolom-rupiah>Rp</th>
         </tr>
       </thead>
       <tbody>
@@ -257,31 +267,31 @@ foreach ($baris as $b) {
             </td>
 
             <td class="border-l border-slate-100 text-center tabular-nums <?= $b['tidak_masuk'] ? 'font-semibold text-rose-700' : 'text-slate-400' ?>"><?= (int) $b['tidak_masuk'] ?></td>
-            <td class="text-right tabular-nums text-slate-400"><?= $b['tidak_masuk_rupiah'] ? number_format((int) $b['tidak_masuk_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['tidak_masuk_rupiah'] ? number_format((int) $b['tidak_masuk_rupiah'], 0, ',', '.') : '-' ?></td>
 
             <td class="border-l border-slate-100 text-center tabular-nums <?= $b['lupa_absen'] ? 'font-semibold text-amber-700' : 'text-slate-400' ?>"><?= (int) $b['lupa_absen'] ?></td>
-            <td class="text-right tabular-nums text-slate-400"><?= $b['lupa_absen_rupiah'] ? number_format((int) $b['lupa_absen_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['lupa_absen_rupiah'] ? number_format((int) $b['lupa_absen_rupiah'], 0, ',', '.') : '-' ?></td>
 
             <td class="border-l border-slate-100 text-center tabular-nums <?= $b['tidak_apel'] ? 'font-semibold text-amber-700' : 'text-slate-400' ?>"><?= (int) $b['tidak_apel'] ?></td>
-            <td class="text-right tabular-nums text-slate-400"><?= $b['apel_rupiah'] ? number_format((int) $b['apel_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['apel_rupiah'] ? number_format((int) $b['apel_rupiah'], 0, ',', '.') : '-' ?></td>
 
             <td class="border-l border-slate-100 text-center tabular-nums <?= $b['hari_ge90'] ? 'font-semibold text-rose-700' : 'text-slate-400' ?>"><?= (int) $b['hari_ge90'] ?></td>
-            <td class="text-right tabular-nums text-slate-400"><?= $b['telat90_rupiah'] ? number_format((int) $b['telat90_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['telat90_rupiah'] ? number_format((int) $b['telat90_rupiah'], 0, ',', '.') : '-' ?></td>
 
             <td class="border-l border-slate-100 text-center tabular-nums <?= $b['menit_kurang90'] ? 'font-semibold text-slate-700' : 'text-slate-400' ?>"><?= (int) $b['menit_kurang90'] ?></td>
-            <td class="text-right tabular-nums text-slate-400"><?= $b['telat_kurang90_rupiah'] ? number_format((int) $b['telat_kurang90_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['telat_kurang90_rupiah'] ? number_format((int) $b['telat_kurang90_rupiah'], 0, ',', '.') : '-' ?></td>
 
             <td class="border-l border-slate-100 text-center tabular-nums <?= $b['hari_cuti'] ? 'font-semibold text-sky-700' : 'text-slate-400' ?>"><?= (int) $b['hari_cuti'] ?></td>
-            <td class="text-right tabular-nums text-slate-400"><?= $b['cuti_rupiah'] ? number_format((int) $b['cuti_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['cuti_rupiah'] ? number_format((int) $b['cuti_rupiah'], 0, ',', '.') : '-' ?></td>
 
             <td class="max-w-[190px] truncate border-l border-slate-100 text-slate-500"
                 title="<?= e($b['berakhlak_kriteria']) ?>"><?= e($b['berakhlak_kriteria']) ?: '-' ?></td>
             <td class="text-center tabular-nums text-slate-500"><?= $b['berakhlak_bobot'] ? number_format((float) $b['berakhlak_bobot'], 1, ',', '.') : '-' ?></td>
-            <td class="text-right tabular-nums text-slate-400"><?= $b['berakhlak_rupiah'] ? number_format((int) $b['berakhlak_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['berakhlak_rupiah'] ? number_format((int) $b['berakhlak_rupiah'], 0, ',', '.') : '-' ?></td>
           </tr>
         <?php endforeach; ?>
         <tr id="disiplin-kosong" class="hidden">
-          <td colspan="17" class="px-4 py-10 text-center text-sm text-slate-400">
+          <td colspan="<?= $semuaRupiahNol ? 10 : 17 ?>" class="px-4 py-10 text-center text-sm text-slate-400">
             Tidak ada pegawai yang cocok dengan pencarian.
           </td>
         </tr>
@@ -291,19 +301,19 @@ foreach ($baris as $b) {
           <td class="text-xs font-semibold">TOTAL</td>
           <td class="border-l border-slate-200"></td><!-- Jenis: tidak dijumlah -->
           <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['tidak_masuk'] ?></td>
-          <td class="text-right tabular-nums"><?= number_format($rupiahKategori['tidak_masuk'], 0, ',', '.') ?></td>
+          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['tidak_masuk'], 0, ',', '.') ?></td>
           <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['lupa_absen'] ?></td>
-          <td class="text-right tabular-nums"><?= number_format($rupiahKategori['lupa_absen'], 0, ',', '.') ?></td>
+          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['lupa_absen'], 0, ',', '.') ?></td>
           <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['tidak_apel'] ?></td>
-          <td class="text-right tabular-nums"><?= number_format($rupiahKategori['tidak_apel'], 0, ',', '.') ?></td>
+          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['tidak_apel'], 0, ',', '.') ?></td>
           <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['hari_ge90'] ?></td>
-          <td class="text-right tabular-nums"><?= number_format($rupiahKategori['telat90'], 0, ',', '.') ?></td>
+          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['telat90'], 0, ',', '.') ?></td>
           <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['menit_kurang90'] ?></td>
-          <td class="text-right tabular-nums"><?= number_format($rupiahKategori['telat_kurang90'], 0, ',', '.') ?></td>
+          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['telat_kurang90'], 0, ',', '.') ?></td>
           <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['hari_cuti'] ?></td>
-          <td class="text-right tabular-nums"><?= number_format($rupiahKategori['cuti'], 0, ',', '.') ?></td>
-          <td colspan="2" class="border-l border-slate-200 text-right text-xs">Total potongan</td>
-          <td class="text-right tabular-nums"><?= number_format((int) $total['rupiah'], 0, ',', '.') ?></td>
+          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['cuti'], 0, ',', '.') ?></td>
+          <td colspan="2" class="border-l border-slate-200 text-right text-xs <?= $rpClass ?>" data-kolom-rupiah>Total potongan</td>
+          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format((int) $total['rupiah'], 0, ',', '.') ?></td>
         </tr>
       </tfoot>
     </table>
@@ -384,6 +394,32 @@ foreach ($baris as $b) {
   var bulan = <?= json_encode($bulan) ?>;
   var baseUrl = <?= json_encode(url('disiplin_detail', ['bulan' => $bulan])) ?>;
   var fokusSebelumnya = null;
+
+  // P2.2: kolom Rp disembunyikan saat semua bobot 0, bisa ditampilkan lewat toggle.
+  (function () {
+    var tabel = document.getElementById('tabel-disiplin');
+    var toggle = document.getElementById('toggle-rupiah');
+    if (!tabel || !toggle) {
+      return;
+    }
+    function terapkan() {
+      var tampil = toggle.checked;
+      tabel.querySelectorAll('[data-kolom-rupiah]').forEach(function (el) {
+        el.classList.toggle('hidden', !tampil);
+      });
+      tabel.querySelectorAll('[data-rupiah-grup]').forEach(function (th) {
+        var asli = parseInt(th.getAttribute('data-colspan-asli'), 10) || 1;
+        th.colSpan = tampil ? asli : Math.max(1, asli - 1);
+      });
+      var kosong = document.querySelector('#disiplin-kosong td');
+      if (kosong) {
+        kosong.colSpan = tampil ? 17 : 10;
+      }
+      tabel.style.minWidth = tampil ? '1280px' : '960px';
+    }
+    toggle.addEventListener('change', terapkan);
+    terapkan();
+  })();
 
   window.bukaDrawerDisiplin = function (baris) {
     var nip = baris.dataset.nip;
