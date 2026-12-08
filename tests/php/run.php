@@ -403,13 +403,16 @@ if ($zip->open($tmpXlsx) === true) {
 
     // --- Border & kerapian tabel ---
     // Setiap baris data WAJIB punya jumlah sel penuh dan semuanya ber-style
-    // border (3 = tengah, 4 = kiri). Tanpa ini garis tabel jadi bolong.
+    // border (3/4 = blok putih, 6/7 = blok selang-seling, 5 = pemisah pegawai).
+    // Baris pemisah pegawai (gaya 5) digabung satu baris penuh per pegawai.
     $kolomN = count(KOLOM_REKAP);
     preg_match_all('/<row r="(\d+)"([^>]*)>(.*?)<\/row>/s', (string) $sheet, $rows, PREG_SET_ORDER);
+    preg_match_all('/<mergeCell ref="([^"]+)"/', (string) $sheet, $merges);
     $barisKurang = 0;
     $selTanpaBorder = 0;
     $barisTanpaTinggi = 0;
     $jumlahData = 0;
+    $jumlahPemisah = 0;
     foreach ($rows as $row) {
         $r = (int) $row[1];
         if ($r < HEADER_ROW) {
@@ -423,7 +426,12 @@ if ($zip->open($tmpXlsx) === true) {
             cek_sama('excel: header punya sel lengkap', $kolomN, count($sel));
             continue;
         }
-        $jumlahData++;
+        $pemisah = isset($sel[0][1]) && str_contains($sel[0][1], 's="5"');
+        if ($pemisah) {
+            $jumlahPemisah++;
+        } else {
+            $jumlahData++;
+        }
         if (count($sel) !== $kolomN) {
             $barisKurang++;
         }
@@ -431,7 +439,7 @@ if ($zip->open($tmpXlsx) === true) {
             $attr = $s[1];
             if (!preg_match('/\ss="(\d+)"/', $attr, $sm)) {
                 $selTanpaBorder++;
-            } elseif ($sm[1] !== '3' && $sm[1] !== '4') {
+            } elseif (!in_array($sm[1], ['3', '4', '5', '6', '7'], true)) {
                 $selTanpaBorder++;
             }
         }
@@ -440,6 +448,12 @@ if ($zip->open($tmpXlsx) === true) {
     cek_sama('excel: tidak ada sel tanpa border', 0, $selTanpaBorder);
     cek_sama('excel: semua baris punya tinggi tetap', 0, $barisTanpaTinggi);
     cek_sama('excel: jumlah baris data', 1020, $jumlahData);
+    cek_sama('excel: jumlah baris pemisah pegawai', 34, $jumlahPemisah);
+    cek_sama('excel: merge sama dengan jumlah pegawai', 34, count($merges[1] ?? []));
+    cek('excel: label pemisah memuat NIP',
+        $shared !== false && substr_count((string) $shared, '—  NIP ') >= 34);
+    cek('excel: baris data blok ganjil/genap bergaya 3/4 dan 6/7',
+        str_contains((string) $sheet, 's="6"') && str_contains((string) $sheet, 's="7"'));
 } else {
     cek('excel: bisa dibuka sebagai zip', false);
 }

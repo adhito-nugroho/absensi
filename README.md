@@ -1,4 +1,4 @@
-# Rekap Absensi CDK Wilayah Bojonegoro/Nganjuk
+# Rekap Absensi CDK Wilayah Bojonegoro
 
 Aplikasi lokal **PHP native procedural** + **SQLite** + **Tailwind CSS** yang
 membaca CSV laporan absen harian dari aplikasi absen pihak lain, menghitung

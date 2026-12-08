@@ -1,46 +1,177 @@
-<div class="mb-6">
-  <h1 class="text-xl font-semibold text-slate-900">Pegawai &amp; Sesi</h1>
-  <p class="mt-1 text-sm text-slate-500">
-    Urutan di halaman ini menentukan urutan tampil di <b>Rekap</b> dan
-    <b>Rekap Disiplin</b>. Sesi menentukan jam pembanding keterlambatan.
-  </p>
-</div>
-
-<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-  <div class="border-b border-slate-200 px-4 py-3">
-    <h2 class="text-sm font-semibold text-slate-900">Urutan tampil</h2>
-    <p class="mt-0.5 text-xs text-slate-500">
-      Geser dengan tombol panah. Perubahan urutan langsung tersimpan.
+<?php
+$totalPegawai = count($baris);
+$jumlahSesi1 = 0;
+$jumlahSesi2 = 0;
+$belumUrut = 0;
+foreach ($baris as $r) {
+    if (($r['sesi'] ?? '') === 'SESI I') {
+        $jumlahSesi1++;
+    } elseif (($r['sesi'] ?? '') === 'SESI II') {
+        $jumlahSesi2++;
+    }
+    if ((int) ($r['urutan'] ?? 0) === 0) {
+        $belumUrut++;
+    }
+}
+$labelSumber = [
+    'konfirmasi_pengguna' => 'Resmi',
+    'disunting_pengguna' => 'Diubah',
+    'default' => 'Default',
+];
+?>
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Pengaturan</div>
+    <h1 class="page-title">Pegawai &amp; Sesi</h1>
+    <p class="page-description">
+      Urutan di halaman ini menentukan urutan tampil di Rekap dan Rekap Disiplin.
+      Sesi menentukan jam pembanding keterlambatan.
     </p>
   </div>
+</div>
 
-  <div class="max-h-[64vh] overflow-auto">
-    <table class="w-full text-[13px]">
-      <thead class="sticky top-0 z-10">
-        <tr class="bg-slate-100 text-left text-[11px] uppercase tracking-wide text-slate-600">
-          <th class="w-12 px-2 py-2 text-right font-semibold">No</th>
-          <th class="w-24 px-2 py-2 font-semibold">Urut</th>
-          <th class="px-3 py-2 font-semibold">Nama</th>
-          <th class="px-3 py-2 font-semibold">NIP</th>
-          <th class="px-3 py-2 font-semibold">Sesi</th>
-          <th class="px-3 py-2 font-semibold">Sumber</th>
+<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-value"><?= number_format($totalPegawai, 0, ',', '.') ?></div>
+        <div class="stat-label">Total pegawai</div>
+      </div>
+      <div class="stat-icon stat-icon-brand"><?= ikon('pegawai', 'h-5 w-5') ?></div>
+    </div>
+    <div class="stat-hint">Pegawai yang muncul di data absensi.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-value"><?= number_format($jumlahSesi1, 0, ',', '.') ?></div>
+        <div class="stat-label">Sesi I</div>
+      </div>
+      <div class="stat-icon stat-icon-sky"><?= ikon('clock', 'h-5 w-5') ?></div>
+    </div>
+    <div class="stat-hint">Masuk lebih awal, pulang lebih awal.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-value"><?= number_format($jumlahSesi2, 0, ',', '.') ?></div>
+        <div class="stat-label">Sesi II</div>
+      </div>
+      <div class="stat-icon stat-icon-emerald"><?= ikon('clock', 'h-5 w-5') ?></div>
+    </div>
+    <div class="stat-hint">Sesi utama sebagian besar pegawai.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <div>
+        <div class="stat-value"><?= number_format($belumUrut, 0, ',', '.') ?></div>
+        <div class="stat-label">Belum diatur urutannya</div>
+      </div>
+      <div class="stat-icon stat-icon-amber"><?= ikon('daftar', 'h-5 w-5') ?></div>
+    </div>
+    <div class="stat-hint">Otomatis ditaruh paling akhir, urut nama.</div>
+  </div>
+</div>
+
+<form id="form-urutan" method="post" action="<?= e(url('pegawai')) ?>" class="hidden">
+  <input type="hidden" name="aksi" value="simpan_urutan">
+  <div data-order-inputs>
+    <?php foreach ($baris as $r): ?>
+      <input type="hidden" name="urutan_nip[]" value="<?= e($r['nip']) ?>">
+    <?php endforeach; ?>
+  </div>
+</form>
+
+<div class="card mt-5">
+  <div class="card-header">
+    <div>
+      <h2 class="section-title">Urutan tampil &amp; sesi</h2>
+      <p class="help mt-0.5">
+        Seret baris lewat pegangan <span class="kbd">&#8942;&#8942;</span> atau gunakan
+        tombol panah. Perubahan urutan disimpan dengan tombol <b>Simpan urutan</b>.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="filter-box">
+        <?= ikon('search', 'filter-icon') ?>
+        <input type="search" class="input input-search" placeholder="Cari nama atau NIP..."
+               data-table-filter="#tabel-pegawai" data-filter-empty="#pegawai-kosong"
+               aria-label="Cari pegawai">
+      </div>
+      <button type="submit" form="form-urutan" id="btn-simpan-urutan" class="btn btn-primary btn-sm">
+        <?= ikon('simpan', 'h-3.5 w-3.5') ?> Simpan urutan
+      </button>
+    </div>
+  </div>
+
+  <div id="urutan-note" class="alert alert-warning mx-5 mt-4 hidden">
+    <?= ikon('info', 'h-5 w-5 shrink-0') ?>
+    <div>Urutan sudah diubah. Klik <b>Simpan urutan</b> agar rekap memakai urutan baru.</div>
+  </div>
+
+  <div class="table-scroll overflow-auto">
+    <table id="tabel-pegawai" class="data-table table-sticky min-w-[980px]">
+      <thead>
+        <tr>
+          <th class="w-10"></th>
+          <th class="w-12 text-right">No</th>
+          <th>Nama</th>
+          <th>NIP</th>
+          <th class="w-36">Sesi</th>
+          <th>Sumber</th>
+          <th class="w-28 text-right">Urutkan</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-sortable>
         <?php foreach ($baris as $i => $r): ?>
-          <tr class="border-b border-slate-100 hover:bg-slate-50">
-            <td class="px-2 py-1.5 text-right tabular-nums text-slate-400"><?= $i + 1 ?></td>
-            <td class="whitespace-nowrap px-2 py-1.5">
-              <div class="flex gap-1">
+          <?php
+          $sumber = (string) ($r['sumber'] ?? '');
+          $teksSumber = $labelSumber[$sumber] ?? ($sumber !== '' ? $sumber : '-');
+          $kelasSumber = $sumber === 'konfirmasi_pengguna'
+              ? 'badge-green'
+              : ($sumber === 'disunting_pengguna' ? 'badge-blue' : 'badge-slate');
+          ?>
+          <tr data-row data-sortable-row data-nip="<?= e($r['nip']) ?>">
+            <td>
+              <span data-drag-handle class="drag-handle inline-flex" title="Seret untuk memindahkan">
+                <?= ikon('grip', 'h-4 w-4') ?>
+              </span>
+            </td>
+            <td class="text-right text-xs tabular-nums text-slate-400" data-pos><?= $i + 1 ?></td>
+            <td class="whitespace-nowrap">
+              <div class="flex items-center gap-2.5">
+                <span class="avatar"><?= e(inisial((string) $r['nama'])) ?></span>
+                <div class="min-w-0">
+                  <div class="truncate font-medium text-slate-800"><?= e($r['nama']) ?></div>
+                  <?php if (trim((string) $r['unit_kerja']) !== ''): ?>
+                    <div class="truncate text-[10px] text-slate-400"><?= e($r['unit_kerja']) ?></div>
+                  <?php endif; ?>
+                </div>
+              </div>
+            </td>
+            <td class="mono whitespace-nowrap text-slate-500"><?= e($r['nip']) ?></td>
+            <td>
+              <select form="form-sesi" name="sesi_<?= e($r['nip']) ?>"
+                      class="select select-sm"
+                      aria-label="Sesi untuk <?= e($r['nama']) ?>">
+                <option value="SESI I" <?= ($r['sesi'] ?? '') === 'SESI I' ? 'selected' : '' ?>>SESI I</option>
+                <option value="SESI II" <?= ($r['sesi'] ?? '') === 'SESI II' ? 'selected' : '' ?>>SESI II</option>
+              </select>
+            </td>
+            <td>
+              <span class="badge <?= $kelasSumber ?>"><?= e($teksSumber) ?></span>
+            </td>
+            <td>
+              <div class="flex items-center justify-end gap-1">
                 <?php if ($i > 0): ?>
                   <form method="post" action="<?= e(url('pegawai')) ?>">
                     <input type="hidden" name="aksi" value="pindah">
                     <input type="hidden" name="nip" value="<?= e($r['nip']) ?>">
                     <input type="hidden" name="posisi" value="<?= $i ?>">
-                    <button type="submit"
-                            class="rounded border border-slate-300 px-1.5 py-0.5 text-[11px]
-                                   leading-none text-slate-600 hover:bg-slate-200"
-                            title="Naik satu posisi">&uarr;</button>
+                    <button type="submit" class="btn btn-secondary btn-sm h-7 w-7 p-0" title="Naik satu posisi"
+                            aria-label="Naikkan <?= e($r['nama']) ?>">
+                      <span style="display:inline-flex;transform:rotate(180deg)"><?= ikon('chevron', 'h-3.5 w-3.5') ?></span>
+                    </button>
                   </form>
                 <?php endif; ?>
                 <?php if ($i < count($baris) - 1): ?>
@@ -48,45 +179,32 @@
                     <input type="hidden" name="aksi" value="pindah">
                     <input type="hidden" name="nip" value="<?= e($r['nip']) ?>">
                     <input type="hidden" name="posisi" value="<?= $i + 2 ?>">
-                    <button type="submit"
-                            class="rounded border border-slate-300 px-1.5 py-0.5 text-[11px]
-                                   leading-none text-slate-600 hover:bg-slate-200"
-                            title="Turun satu posisi">&darr;</button>
+                    <button type="submit" class="btn btn-secondary btn-sm h-7 w-7 p-0" title="Turun satu posisi"
+                            aria-label="Turunkan <?= e($r['nama']) ?>">
+                      <?= ikon('chevron', 'h-3.5 w-3.5') ?>
+                    </button>
                   </form>
                 <?php endif; ?>
               </div>
             </td>
-            <td class="px-3 py-1.5"><?= e($r['nama']) ?></td>
-            <td class="whitespace-nowrap px-3 py-1.5 tabular-nums text-slate-500"><?= e($r['nip']) ?></td>
-            <td class="px-3 py-1.5">
-              <select form="form-sesi" name="sesi_<?= e($r['nip']) ?>"
-                      class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm">
-                <option value="SESI I" <?= $r['sesi'] === 'SESI I' ? 'selected' : '' ?>>SESI I</option>
-                <option value="SESI II" <?= $r['sesi'] === 'SESI II' ? 'selected' : '' ?>>SESI II</option>
-              </select>
-            </td>
-            <td class="px-3 py-1.5">
-              <span class="rounded-full px-2 py-0.5 text-[11px]
-                           <?= $r['dikonfirmasi']
-                               ? 'bg-emerald-100 text-emerald-800'
-                               : 'bg-slate-100 text-slate-600' ?>">
-                <?= e($r['sumber'] ?: '-') ?>
-              </span>
-            </td>
           </tr>
         <?php endforeach; ?>
+        <tr id="pegawai-kosong" class="hidden">
+          <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-400">
+            Tidak ada pegawai yang cocok dengan pencarian.
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>
 
-  <form id="form-sesi" method="post" action="<?= e(url('pegawai')) ?>"
-        class="border-t border-slate-200 px-4 py-3">
+  <form id="form-sesi" method="post" action="<?= e(url('pegawai')) ?>" class="card-footer">
     <input type="hidden" name="aksi" value="simpan_sesi">
-    <button type="submit"
-            class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white
-                   shadow-sm transition hover:bg-brand-700">Simpan sesi pegawai</button>
-    <span class="ml-2 text-xs text-slate-500">
-      Mengubah sesi akan menghitung ulang rekap.
-    </span>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="help">Mengubah sesi akan menghitung ulang rekap dan disiplin.</p>
+      <button type="submit" class="btn btn-primary">
+        <?= ikon('simpan', 'h-4 w-4') ?> Simpan sesi pegawai
+      </button>
+    </div>
   </form>
 </div>

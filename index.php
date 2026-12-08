@@ -88,11 +88,20 @@ function route_beranda(PDO $pdo): void
         'mentah' => (int) $pdo->query('SELECT COUNT(*) FROM absensi_mentah')->fetchColumn(),
         'hitung' => (int) $pdo->query('SELECT COUNT(*) FROM absensi_hitung')->fetchColumn(),
         'pegawai' => (int) $pdo->query('SELECT COUNT(*) FROM pegawai')->fetchColumn(),
+        'tanggal' => (int) $pdo->query('SELECT COUNT(DISTINCT tgl) FROM absensi_mentah')->fetchColumn(),
     ];
     $bulan = $pdo->query('SELECT DISTINCT substr(tgl, 1, 7) AS b FROM absensi_mentah ORDER BY b')
         ->fetchAll(PDO::FETCH_COLUMN);
-    $berkas = $pdo->query("SELECT DISTINCT berkas FROM absensi_mentah WHERE berkas != '' ORDER BY berkas")
-        ->fetchAll(PDO::FETCH_COLUMN);
+    $berkas = $pdo->query(
+        "SELECT berkas, COUNT(*) AS baris, MAX(diimpor_pada) AS terakhir "
+        . "FROM absensi_mentah WHERE berkas != '' "
+        . 'GROUP BY berkas ORDER BY terakhir DESC, berkas'
+    )->fetchAll();
+    $ringkasanBulan = $pdo->query(
+        'SELECT substr(tgl, 1, 7) AS bulan, COUNT(*) AS baris, '
+        . 'COUNT(DISTINCT nip) AS pegawai, COUNT(DISTINCT tgl) AS hari '
+        . 'FROM absensi_mentah GROUP BY bulan ORDER BY bulan'
+    )->fetchAll();
 
     view('beranda', [
         'judul' => 'Beranda',
@@ -100,6 +109,7 @@ function route_beranda(PDO $pdo): void
         'stat' => $stat,
         'bulan' => $bulan,
         'berkas' => $berkas,
+        'ringkasan_bulan' => $ringkasanBulan,
     ]);
 }
 
@@ -186,6 +196,9 @@ function route_validasi(PDO $pdo): void
     }
 
     $lap = validasi($pdo, $bulan !== '' ? $bulan : null);
+    $bulanTersedia = $pdo->query(
+        'SELECT DISTINCT substr(tgl, 1, 7) AS b FROM absensi_mentah ORDER BY b'
+    )->fetchAll(PDO::FETCH_COLUMN);
 
     $daftar = [];
     $toleransi = [];
@@ -215,6 +228,7 @@ function route_validasi(PDO $pdo): void
         'aktif' => 'validasi',
         'laporan' => $lap,
         'bulan' => $bulan,
+        'bulan_tersedia' => $bulanTersedia,
         'daftar' => $daftar,
         'toleransi' => $toleransi,
         'todo' => $todo,

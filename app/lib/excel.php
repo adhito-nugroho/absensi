@@ -74,7 +74,6 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
 {
     $baris = ambil_rekap($pdo, $bulan);
     $jumlahKolom = count($kolom);
-    $jumlahBaris = HEADER_ROW + count($baris);
 
     // --- sharedStrings ---
     $strings = [];
@@ -108,8 +107,13 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
     };
 
     // Gaya sel data: rata tengah untuk kolom angka/jam, rata kiri untuk teks.
-    $gayaSel = static function (string $judul): string {
-        return in_array($judul, KOLOM_TENGAH, true) ? '3' : '4';
+    // Blok pegawai bergantian mendapat latar abu sangat muda (gaya 6/7).
+    $gayaSel = static function (string $judul, bool $blokGanjil): string {
+        $tengah = in_array($judul, KOLOM_TENGAH, true);
+        if ($blokGanjil) {
+            return $tengah ? '3' : '4';
+        }
+        return $tengah ? '6' : '7';
     };
 
     // --- sheet ---
@@ -134,15 +138,50 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
     $headerXml .= '</row>';
     $rowsXml[] = $headerXml;
 
-    // Data: tinggi baris dipatok agar rapi dan seragam
+    // Data: satu baris pemisah saat berganti pegawai, lalu baris-barisnya.
+    // Blok pegawai selang-seling (putih / abu sangat muda) supaya batas
+    // antar pegawai terlihat jelas saat digulir.
     $nomorBaris = HEADER_ROW;
+    $grupSebelumnya = null;
+    $grupKe = 0;
+    $jumlahTanggalGrup = [];
     foreach ($baris as $data) {
+        $grup = (string) $data['nip_grup'];
+        $jumlahTanggalGrup[$grup] = ($jumlahTanggalGrup[$grup] ?? 0) + 1;
+    }
+
+    $mergeRefs = [];
+    foreach ($baris as $data) {
+        $grup = (string) $data['nip_grup'];
+        if ($grup !== $grupSebelumnya) {
+            $grupSebelumnya = $grup;
+            $grupKe++;
+
+            // Baris pemisah pegawai: gabungan seluruh kolom.
+            $nomorBaris++;
+            $label = ($data['NAMA'] ?? '') . '  —  NIP ' . ($data['NIP'] ?? $grup)
+                . '  (' . $jumlahTanggalGrup[$grup] . ' hari)';
+            $idxLabel = $daftarString((string) $label);
+            $barisPemisah = '<row r="' . $nomorBaris . '" ht="20" customHeight="1">';
+            foreach ($kolom as $i => $judul2) {
+                $ref = kolom_letter($i + 1) . $nomorBaris;
+                if ($i === 0) {
+                    $barisPemisah .= "<c r=\"$ref\" s=\"5\" t=\"s\"><v>$idxLabel</v></c>";
+                } else {
+                    $barisPemisah .= "<c r=\"$ref\" s=\"5\"/>";
+                }
+            }
+            $barisPemisah .= '</row>';
+            $rowsXml[] = $barisPemisah;
+            $mergeRefs[] = 'A' . $nomorBaris . ':' . kolom_letter($jumlahKolom) . $nomorBaris;
+        }
+
         $nomorBaris++;
         $rowXml = '<row r="' . $nomorBaris . '" ht="' . TINGGI_BARIS_DATA
             . '" customHeight="1">';
         foreach ($kolom as $i => $judul) {
             $nilai = $data[$judul] ?? '';
-            $rowXml .= $sel($nomorBaris, $i + 1, $nilai, $gayaSel($judul));
+            $rowXml .= $sel($nomorBaris, $i + 1, $nilai, $gayaSel($judul, $grupKe % 2 === 1));
         }
         $rowXml .= '</row>';
         $rowsXml[] = $rowXml;
@@ -157,7 +196,17 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
     $colsXml .= '</cols>';
 
     $sheetData = implode('', $rowsXml);
-    $dimension = 'A1:' . kolom_letter($jumlahKolom) . $jumlahBaris;
+    $dimension = 'A1:' . kolom_letter($jumlahKolom) . max($nomorBaris, HEADER_ROW);
+
+    $mergeXml = '';
+    if ($mergeRefs) {
+        $mergeXml = '<mergeCells count="' . count($mergeRefs) . '">'
+            . implode('', array_map(
+                static fn($ref) => "<mergeCell ref=\"$ref\"/>",
+                $mergeRefs
+            ))
+            . '</mergeCells>';
+    }
 
     $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
@@ -169,6 +218,7 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
         . '<sheetFormatPr defaultRowHeight="15"/>'
         . $colsXml
         . "<sheetData>$sheetData</sheetData>"
+        . $mergeXml
         . '</worksheet>';
 
     // sharedStrings.xml
@@ -182,15 +232,20 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
 
     $stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-        . '<fonts count="3">'
+        . '<fonts count="4">'
         . '<font><sz val="10"/><name val="Calibri"/></font>'
         . '<font><b/><sz val="14"/><name val="Calibri"/></font>'
         . '<font><b/><sz val="10"/><name val="Calibri"/></font>'
+        . '<font><b/><sz val="10"/><color rgb="FF17479C"/><name val="Calibri"/></font>'
         . '</fonts>'
-        . '<fills count="3">'
+        . '<fills count="5">'
         . '<fill><patternFill patternType="none"/></fill>'
         . '<fill><patternFill patternType="gray125"/></fill>'
         . '<fill><patternFill patternType="solid"><fgColor rgb="FFDDDDDD"/>'
+        . '<bgColor indexed="64"/></patternFill></fill>'
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FFDCE7FA"/>'
+        . '<bgColor indexed="64"/></patternFill></fill>'
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FFF5F7FA"/>'
         . '<bgColor indexed="64"/></patternFill></fill>'
         . '</fills>'
         . '<borders count="2">'
@@ -201,7 +256,7 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
         . '<bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border>'
         . '</borders>'
         . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        . '<cellXfs count="5">'
+        . '<cellXfs count="8">'
         // 0: sel biasa bergaris
         . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
         // 1: judul besar (bold, tanpa garis)
@@ -217,6 +272,18 @@ function excel_buat_rekap(PDO $pdo, string $bulan, array $kolom, string $tujuan)
         // 4: sel data rata kiri + bergaris (wrap 2 baris untuk teks IJIN)
         . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" '
         . 'applyBorder="1" applyAlignment="1">'
+        . '<alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
+        // 5: baris pemisah pegawai (bold biru di atas biru muda, bergaris)
+        . '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" '
+        . 'applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+        . '<alignment horizontal="left" vertical="center" indent="1"/></xf>'
+        // 6: sel data blok genap, rata tengah (latar abu sangat muda)
+        . '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" '
+        . 'applyFill="1" applyBorder="1" applyAlignment="1">'
+        . '<alignment horizontal="center" vertical="center"/></xf>'
+        // 7: sel data blok genap, rata kiri + wrap (latar abu sangat muda)
+        . '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" '
+        . 'applyFill="1" applyBorder="1" applyAlignment="1">'
         . '<alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
         . '</cellXfs>'
         . '</styleSheet>';
