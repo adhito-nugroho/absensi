@@ -1,0 +1,19 @@
+{
+  "name": "absensi",
+  "version": "1.0.0",
+  "description": "Aplikasi lokal (Python + SQLite + Flask) yang **membaca** CSV laporan absen harian dari aplikasi absen pihak lain, menghitung ulang, memvalidasi, lalu mengekspor rekap bulanan ke Excel. File sumber **tidak pernah diubah** (dibuka mode baca saja; unggahan disalin ke `data/unggahan/`).",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,9 @@
+# Berkas internal aplikasi (logika PHP). Tidak boleh diakses langsung.
+# Semua akses lewat index.php.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

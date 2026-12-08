@@ -1,0 +1,148 @@
+@echo off
+setlocal enabledelayedexpansion
+
+:: =======================================================
+:: ABSENSI — Kirim database SQLite lokal ke server
+::
+:: BERBEDA dengan proyek MySQL: di sini yang dikirim adalah BERKAS
+:: database SQLite, bukan dump SQL.
+::
+:: PERINGATAN: perintah ini MENIMPA database di server.
+:: Database server bisa berisi data yang lebih baru. Baca dulu
+:: pilihan arah di bawah.
+:: =======================================================
+
+:: --- Database lokal (sumber) ---
+set "DB_LOCAL=data\absensi.db"
+
+:: --- SSH ke server (Cloudflare Tunnel) ---
+set SERVER_USER=adit
+set SERVER_IP=127.0.0.1
+set SERVER_PORT=2222
+
+:: --- Lokasi database di server (tujuan) ---
+set "REMOTE_DIR=C:\laragon\www\absensi"
+set "DB_REMOTE=%REMOTE_DIR%\data\absensi.db"
+
+:: --- Berkas sementara di server ---
+set "REMOTE_TEMP=C:\Windows\Temp\absensi_upload.db"
+
+echo ======================================================
+echo  ABSENSI — SINKRONISASI DATABASE SQLITE
+echo  Lokal  : %DB_LOCAL%
+echo  Server : %DB_REMOTE%
+echo ======================================================
+echo.
+echo    1 = LOKAL  -> SERVER   (timpa database server)
+echo    2 = SERVER -> LOKAL    (ambil database server ke lokal)
+echo    3 = Batal
+echo.
+echo  Pilih 2 bila server sudah punya data yang lebih baru.
+echo.
+set /p ARAH="Pilihan (1/2/3): "
+
+if "%ARAH%"=="3" exit /b 0
+if not "%ARAH%"=="1" if not "%ARAH%"=="2" (
+    echo Pilihan tidak dikenal.
+    pause
+    exit /b 1
+)
+
+if "%ARAH%"=="1" goto kirim
+if "%ARAH%"=="2" goto ambil
+
+:: ------------------------------------------------------------------
+:kirim
+echo.
+echo [1/3] Memeriksa berkas database lokal...
+if not exist "%DB_LOCAL%" (
+    echo [ERROR] Database lokal tidak ditemukan: %DB_LOCAL%
+    echo Buka aplikasi lokal dan unggah CSV dulu, atau jalankan deploy-db
+    echo setelah aplikasi lokal dipakai minimal sekali.
+    pause
+    exit /b 1
+)
+
+for %%A in ("%DB_LOCAL%") do set "SIZE=%%~zA"
+if %SIZE% LSS 1000 (
+    echo [ERROR] Berkas database terlalu kecil (%SIZE% byte). Batal.
+    pause
+    exit /b 1
+)
+echo OK (%SIZE% byte)
+
+echo.
+echo [2/3] Mengirim database ke server...
+echo *(Jika diminta password SSH, masukkan password akun server)*
+echo.
+scp -P %SERVER_PORT% "%DB_LOCAL%" %SERVER_USER%@%SERVER_IP%:%REMOTE_TEMP:\=/%
+
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Gagal mengunggah database ke server.
+    pause
+    exit /b 1
+)
+echo Upload OK.
+
+echo.
+echo [3/3] Mengganti database di server (berkas lama dicadangkan)...
+echo.
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist %REMOTE_DIR%\data mkdir %REMOTE_DIR%\data & if exist %DB_REMOTE% copy /Y %DB_REMOTE% %DB_REMOTE%.bak >nul & move /Y %REMOTE_TEMP% %DB_REMOTE%"
+
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Gagal memasang database di server.
+    pause
+    exit /b 1
+)
+
+echo.
+echo ======================================================
+echo  DATABASE LOKAL SUDAH DIKIRIM KE SERVER
+echo  Cadangan berkas lama: %DB_REMOTE%.bak
+echo  URL : http://localhost/absensi/
+echo ======================================================
+pause
+exit /b 0
+
+:: ------------------------------------------------------------------
+:ambil
+echo.
+echo [1/3] Mengunduh database dari server...
+echo *(Jika diminta password SSH, masukkan password akun server)*
+echo.
+scp -P %SERVER_PORT% %SERVER_USER%@%SERVER_IP%:%DB_REMOTE:\=/% "data\absensi_dari_server.db"
+
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Gagal mengunduh database dari server.
+    echo Kemungkinan berkas belum ada di server.
+    pause
+    exit /b 1
+)
+
+for %%A in ("data\absensi_dari_server.db") do set "SIZE2=%%~zA"
+if %SIZE2% LSS 1000 (
+    echo [ERROR] Berkas hasil unduhan terlalu kecil (%SIZE2% byte). Batal.
+    del "data\absensi_dari_server.db" >nul 2>nul
+    pause
+    exit /b 1
+)
+
+echo.
+echo [2/3] Database server tersimpan sebagai: data\absensi_dari_server.db
+echo (%SIZE2% byte)
+echo.
+echo [3/3] Selesai. Berkas LOKAL TIDAK ditimpa otomatis.
+echo.
+echo Untuk memakai hasil unduhan sebagai database lokal:
+echo   1. Tutup aplikasi lokal / hentikan Apache yang memakainya
+echo   2. rename data\absensi.db data\absensi_lama.db
+echo   3. rename data\absensi_dari_server.db data\absensi.db
+echo.
+echo ======================================================
+echo  DATABASE SERVER SUDAH DIUNDUH KE LOKAL
+echo ======================================================
+pause
+exit /b 0

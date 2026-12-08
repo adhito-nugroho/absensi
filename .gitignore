@@ -1,0 +1,33 @@
+# === Dependensi build CSS (Tailwind) ===
+# assets/app.css SUDAH dibangun dan ikut di-commit, jadi node_modules tidak perlu.
+node_modules/
+
+# === Data lokal & sensitif — JANGAN pernah masuk repository ===
+# Database & unggahan berisi data pribadi pegawai (nama, NIP, jam absen).
+# Pola di bawah mengecualikan data/.htaccess yang WAJIB ikut untuk keamanan.
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/unggahan/
+
+# Berkas CSV mentah dari aplikasi absen pihak lain (data pribadi).
+# Test akan dilewati otomatis bila berkas ini tidak ada.
+data/*.csv
+
+# Hasil ekspor
+*.xlsx
+*.xls
+
+# === Berkas build/sementara ===
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# === Catatan lokal Command Code (bukan bagian aplikasi) ===
+.commandcode/
+.superpowers/
