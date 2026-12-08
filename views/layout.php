@@ -35,7 +35,7 @@ $flashList = ambil_flash();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= aset('assets/app.css') ?>">
+<link rel="stylesheet" href="<?= aset('assets/app.css') ?>?v=<?= filemtime(__DIR__ . '/../assets/app.css') ?>">
 </head>
 <body>
 
@@ -148,6 +148,6 @@ $flashList = ambil_flash();
   </div>
 </div>
 
-<script src="<?= aset('assets/app.js') ?>" defer></script>
+<script src="<?= aset('assets/app.js') ?>?v=<?= filemtime(__DIR__ . '/../assets/app.js') ?>" defer></script>
 </body>
 </html>

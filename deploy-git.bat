@@ -99,7 +99,7 @@ echo.
 ::
 :: PENTING: jangan menaruh path yang tidak ada di repository. Satu path saja
 :: yang tidak dikenal git akan membuat SELURUH perintah checkout gagal.
-set "DEPLOY_PATHS=app assets views src tests index.php README.md .htaccess .gitignore package.json package-lock.json deploy-git.bat deploy-db.bat setup-server.bat setup-lokal.bat aktifkan-sqlite.bat cek-server.bat"
+set "DEPLOY_PATHS=app assets views src tests index.php cek-aset.php README.md .htaccess .gitignore package.json package-lock.json deploy-git.bat deploy-db.bat setup-server.bat setup-lokal.bat aktifkan-sqlite.bat cek-server.bat"
 
 :: ------------------------------------------------------------------
 :: Skrip bantu DIKIRIM ke server lewat scp sebelum dijalankan.
