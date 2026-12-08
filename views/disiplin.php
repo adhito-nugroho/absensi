@@ -296,7 +296,7 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
           </td>
         </tr>
       </tbody>
-      <tfoot class="sticky bottom-0 z-10">
+      <tfoot class="sticky bottom-0 z-30">
         <tr>
           <td class="text-xs font-semibold">TOTAL</td>
           <td class="border-l border-slate-200"></td><!-- Jenis: tidak dijumlah -->

@@ -424,6 +424,35 @@
         @apply sticky top-0 z-10;
     }
 
+    /* Rekap Disiplin: kolom NAMA/NIP tetap terlihat saat gulir horizontal,
+       dan kedua baris header kategori tetap utuh saat gulir vertikal. */
+    #tabel-disiplin thead {
+        @apply sticky top-0 z-30;
+    }
+
+    #tabel-disiplin thead th {
+        @apply static bg-slate-50;
+    }
+
+    #tabel-disiplin thead th:first-child,
+    #tabel-disiplin tbody td:first-child,
+    #tabel-disiplin tfoot td:first-child {
+        @apply sticky left-0 z-20 bg-white;
+        box-shadow: inset -1px 0 0 var(--color-slate-200);
+    }
+
+    #tabel-disiplin thead th:first-child {
+        @apply z-40 bg-slate-50;
+    }
+
+    #tabel-disiplin tfoot td:first-child {
+        @apply bg-slate-50;
+    }
+
+    #tabel-disiplin tbody tr:hover td:first-child {
+        @apply bg-slate-50;
+    }
+
     .table-wrap {
         @apply overflow-x-auto;
     }
