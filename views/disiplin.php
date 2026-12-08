@@ -353,7 +353,8 @@ foreach ($baris as $b) {
 <!-- Drawer detail harian (P1.4) — read-only, tanpa library tambahan  -->
 <!-- ================================================================ -->
 <div id="drawer-disiplin"
-     class="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl -translate-x-[110%] flex-col
+     style="transform: translateX(110%)"
+     class="fixed inset-y-0 right-0 z-50 flex w-[95vw] max-w-[1100px] flex-col
             border-l border-slate-200 bg-white shadow-float transition-transform duration-300"
      role="dialog" aria-modal="true" aria-labelledby="drawer-judul" aria-hidden="true">
 
@@ -423,7 +424,7 @@ foreach ($baris as $b) {
       document.getElementById('drawer-isi').scrollTop = 0;
       setTimeout(function () { document.getElementById('drawer-tutup').focus(); }, 30);
     } else {
-      d.style.transform = '';
+      d.style.transform = 'translateX(110%)';
       d.setAttribute('aria-hidden', 'true');
       o.classList.add('hidden');
       if (fokusSebelumnya) {

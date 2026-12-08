@@ -333,6 +333,109 @@ function disiplin_simpan_berakhlak(
     $stmt->execute([$nip, $bulan, $kriteria, $bobot, $rupiah]);
 }
 
+/**
+ * Nilai kategori untuk SATU baris harian.
+ *
+ * Fungsi ini adalah cermin baca-saja dari aturan di disiplin_hitung(); dipakai
+ * drawer detail agar angka per hari bisa dibandingkan dengan angka bulanan.
+ * Tidak mengubah data dan tidak dipakai oleh perhitungan bulanan.
+ *
+ * @return array<string, int>
+ */
+function disiplin_kategori_harian(array $r, array $upacara): array
+{
+    $k = [
+        'tidak_masuk' => 0,
+        'lupa_absen' => 0,
+        'tidak_apel' => 0,
+        'telat90' => 0,
+        'telat_kurang90' => 0,
+        'cuti' => 0,
+    ];
+
+    $hari = bersih($r['hari'] ?? '');
+    if (akhir_pekan($hari)) {
+        return $k;
+    }
+
+    $masuk = bersih($r['masuk'] ?? '');
+    $keluar = bersih($r['keluar'] ?? '');
+    $kode = kode_ijin($r['ijin'] ?? '');
+    $adaIjin = $kode !== '' && ($r['ijin_approve'] ?? '') === 'Approve';
+    $telat = (int) ($r['menit_terlambat'] ?? 0);
+    $pulangCepat = ($r['durasi_pulang_cepat'] ?? null) === null
+        ? 0 : (int) $r['durasi_pulang_cepat'];
+
+    // 1 & 2: tidak masuk / lupa absen (per jam yang tidak tercatat).
+    if ($kode === '') {
+        $k['lupa_absen'] = ($masuk === '' ? 1 : 0) + ($keluar === '' ? 1 : 0);
+    }
+
+    // 3: apel (Senin) / senam (Rabu) / upacara (tanggal yang diatur).
+    $ikutUpacara = in_array($r['tgl'] ?? '', $upacara, true);
+    $ikutApel = $hari === 'Senin';
+    $ikutSenam = $hari === 'Rabu';
+    if ($ikutUpacara || $ikutApel || $ikutSenam) {
+        $melanggar = !$adaIjin && ($telat > 0 || $masuk === '');
+        if ($melanggar) {
+            $k['tidak_apel'] = 1;
+        }
+    }
+
+    // 4 & 5: keterlambatan + pulang mendahului.
+    if (!$adaIjin) {
+        $total = $telat + $pulangCepat;
+        if ($total > 0 && $total >= 90) {
+            $k['telat90'] = 1;
+        } elseif ($total > 0) {
+            $k['telat_kurang90'] = $total;
+        }
+    }
+
+    // 6: cuti di luar cuti tahunan.
+    if (in_array($kode, KODE_CUTI, true)) {
+        $k['cuti'] = 1;
+    }
+
+    return $k;
+}
+
+/**
+ * Ambil data harian satu pegawai untuk drawer detail (read-only).
+ * Tidak memengaruhi perhitungan apa pun.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function disiplin_detail_harian(PDO $pdo, string $nip, string $bulan): array
+{
+    $upacara = array_keys(upacara_muat($pdo, $bulan));
+    $sql = "SELECT
+                m.tgl, m.hari,
+                m.waktu_masuk  AS masuk,
+                m.waktu_siang  AS siang,
+                m.waktu_keluar AS keluar,
+                m.ijin, m.ijin_approve,
+                h.menit_terlambat,
+                h.toleransi_ganti,
+                h.dihitung_terlambat AS terlambat_flexi,
+                h.durasi_pulang_cepat,
+                h.durasi_dihitung_menit
+            FROM absensi_mentah m
+            JOIN absensi_hitung h ON h.nip = m.nip AND h.tgl = m.tgl
+            WHERE m.nip = ? AND substr(m.tgl, 1, 7) = ?
+            ORDER BY m.tgl";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$nip, $bulan]);
+
+    $hasil = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $r['kategori'] = disiplin_kategori_harian($r, $upacara);
+        $r['akhir_pekan'] = akhir_pekan(bersih($r['hari']));
+        $hasil[] = $r;
+    }
+    return $hasil;
+}
+
 /** Ringkasan total satu bulan (untuk baris TOTAL). */
 function disiplin_total(array $baris): array
 {
