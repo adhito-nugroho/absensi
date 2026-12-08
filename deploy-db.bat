@@ -25,7 +25,8 @@ set "REMOTE_DIR=C:\laragon\www\website-cdk\absensi"
 set "DB_REMOTE=%REMOTE_DIR%\data\absensi.db"
 
 :: --- Berkas sementara di server ---
-set "REMOTE_TEMP=C:\Windows\Temp\absensi_upload.db"
+:: Memakai folder data di aplikasi, bukan C:\Windows\Temp yang butuh hak admin.
+set "REMOTE_TEMP=%REMOTE_DIR%\data\_upload_absensi.db"
 
 echo ======================================================
 echo  ABSENSI — SINKRONISASI DATABASE SQLITE
@@ -88,7 +89,7 @@ echo Upload OK.
 echo.
 echo [3/3] Mengganti database di server (berkas lama dicadangkan)...
 echo.
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist %REMOTE_DIR%\data mkdir %REMOTE_DIR%\data & if exist %DB_REMOTE% copy /Y %DB_REMOTE% %DB_REMOTE%.bak >nul & move /Y %REMOTE_TEMP% %DB_REMOTE%"
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%REMOTE_DIR%\app\pasang-database.bat"" ""%REMOTE_TEMP%"" ""%DB_REMOTE%"""
 
 if errorlevel 1 (
     echo.

@@ -17,6 +17,9 @@ set SERVER_USER=adit
 set SERVER_IP=127.0.0.1
 set SERVER_PORT=2222
 
+:: Direktori aplikasi di server (tempat skrip bantu berada)
+set "REMOTE_DIR=C:\laragon\www\website-cdk\absensi"
+
 set "REMOTE_PHP_DIR=C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64"
 set "REMOTE_PHP=%REMOTE_PHP_DIR%\php.exe"
 set "REMOTE_INI=%REMOTE_PHP_DIR%\php.ini"
@@ -35,7 +38,7 @@ echo [2/4] Mencadangkan php.ini dan mengaktifkan ekstensi...
 echo *(Jika diminta password SSH, masukkan password akun server)*
 echo.
 
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "copy /Y ""%REMOTE_INI%"" ""%REMOTE_INI%.bak"" >nul & %%SystemRoot%%\System32\attrib.exe -R %REMOTE_INI% >nul 2>nul & %%SystemRoot%%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command ""$p='%REMOTE_INI%'; $c=Get-Content -LiteralPath $p -Raw; $c=$c -replace '(?m)^;extension=pdo_sqlite','extension=pdo_sqlite'; $c=$c -replace '(?m)^;extension=sqlite3','extension=sqlite3'; Set-Content -LiteralPath $p -Value $c -Encoding ASCII; Write-Host 'php.ini diperbarui'"""
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%REMOTE_DIR%\app\aktifkan-sqlite-server.bat"" ""%REMOTE_INI%"""
 
 if errorlevel 1 (
     echo.

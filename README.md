@@ -140,19 +140,39 @@ tidak bertabrakan dengan rewrite milik induk.
 
 ### Cara kerja deploy
 
-`deploy-git.bat` menjalankan `app/deploy-server.bat` **di server** lewat SSH.
-Perintah git tidak ditulis sebagai satu baris panjang karena cmd.exe memotong
-pada karakter `&` dan tanda kutip (gejala: `. was unexpected at this time`).
+Perintah git **tidak** ditulis sebagai satu baris panjang lewat ssh. cmd.exe
+memotong perintah pada karakter `&`, sehingga muncul error seperti
+`> was unexpected at this time` dan `. was unexpected at this time`.
 
-Dua masalah pada clone baru yang sudah ditangani:
+Sebagai gantinya, tiap tugas punya skrip kecil **di server** (folder `app/`):
+
+| Skrip server | Dipanggil oleh | Tugas |
+| --- | --- | --- |
+| `app/deploy-server.bat` | `deploy-git.bat` | fetch, checkout path kode, rapikan HEAD |
+| `app/siapkan-skema.bat` | `deploy-git.bat` | buat skema database bila belum ada |
+| `app/pasang-database.bat` | `deploy-db.bat` | cadangkan lalu pasang database baru |
+| `app/aktifkan-sqlite-server.bat` | `aktifkan-sqlite.bat` | hapus komentar di php.ini |
+
+Masalah clone baru yang sudah ditangani:
 
 | Masalah | Penyebab | Perbaikan |
 | --- | --- | --- |
 | `Not a valid object name HEAD` | Clone baru: HEAD belum menunjuk commit | `read-tree origin/main`, bukan `read-tree HEAD` |
-| `Refusing to point HEAD outside of refs` | HEAD menunjuk branch `master` yang belum ada | `.git/HEAD` diarahkan ke `main` sebelum `update-ref` |
+| `Refusing to point HEAD outside of refs` | HEAD menunjuk `master` yang belum ada | `.git/HEAD` diarahkan ke `main` lebih dulu |
+| `> was unexpected at this time` | `if ... mkdir ... & git clone ...` — bagian setelah `&` selalu jalan | Semua cabang memakai blok `( )` atau `goto` |
 
 Sudah diuji pada repo kosong: deploy pertama berhasil, deploy ulang berhasil,
 dan `data/` selalu utuh.
+
+### `setup-server.bat` tidak menghapus apa pun
+
+Bila folder di server **sudah ada tapi bukan repo git**, skrip akan:
+
+1. Menampilkan lokasi folder tersebut.
+2. Menawarkan **Batal** (default) atau **pindahkan ke nama cadangan** lalu clone.
+
+Folder lama **tidak pernah dihapus**, hanya dipindah ke
+`absensi_lama_YYYYMMDDHHMMSS` bila Anda memilih opsi 2.
 
 ### Skrip deploy
 

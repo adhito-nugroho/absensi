@@ -96,6 +96,9 @@ echo CATATAN: folder data\ di server tidak disentuh (database aman).
 echo.
 
 :: Path yang di-deploy. data/ dan node_modules/ TIDAK termasuk.
+:: Folder app/ sudah mencakup skrip bantu server di dalamnya
+:: (deploy-server.bat, siapkan-skema.bat, pasang-database.bat,
+::  aktifkan-sqlite-server.bat).
 ::
 :: PENTING: jangan menaruh path yang tidak ada di repository. Satu path saja
 :: yang tidak dikenal git akan membuat SELURUH perintah checkout gagal.
@@ -120,17 +123,17 @@ if errorlevel 1 (
 
 echo Deploy kode berhasil.
 
-:: 3. Pastikan folder data/ ada dan bisa ditulis, lalu cek kesehatan aplikasi
+:: 3. Pastikan folder data/ ada dan skema database siap
 echo.
 echo [3/3] Menyiapkan folder data dan memeriksa aplikasi di server...
 echo.
 
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist %REMOTE_DIR%\data mkdir %REMOTE_DIR%\data"
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist ""%REMOTE_DIR%\data"" mkdir ""%REMOTE_DIR%\data"""
 
-:: Skema database dibuat otomatis oleh aplikasi. Perintah ini memastikan
-:: skema + data awal (jadwal, aturan ijin, bobot disiplin) siap, tanpa
-:: menyentuh data absensi yang sudah ada.
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "cd /d %REMOTE_DIR% & %REMOTE_PHP% -r ""require 'app/lib/db.php'; require 'app/lib/disiplin.php'; $p = db_siapkan(db_connect()); echo 'Skema siap. Tabel pegawai: ', $p->query('SELECT COUNT(*) FROM pegawai')->fetchColumn(), ' baris', PHP_EOL;"""
+:: Skema dibuat otomatis oleh aplikasi. Skrip server ini memastikan skema
+:: dan data awal (jadwal, aturan ijin, bobot disiplin) siap, tanpa menyentuh
+:: data absensi yang sudah ada.
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%REMOTE_DIR%\app\siapkan-skema.bat"" ""%REMOTE_DIR%"" ""%REMOTE_PHP%"""
 
 if errorlevel 1 (
     echo.
