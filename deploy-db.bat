@@ -73,11 +73,11 @@ if not exist "%DB_LOCAL%" (
 
 for %%A in ("%DB_LOCAL%") do set "SIZE=%%~zA"
 if %SIZE% LSS 1000 (
-    echo [ERROR] Berkas database terlalu kecil (%SIZE% byte). Batal.
+    echo [ERROR] Berkas database terlalu kecil ^(%SIZE% byte^). Batal.
     pause
     exit /b 1
 )
-echo OK (%SIZE% byte)
+echo OK ^(%SIZE% byte^)
 
 echo.
 echo [2/3] Mengirim database ke server...
@@ -145,7 +145,7 @@ if errorlevel 1 (
 
 for %%A in ("data\absensi_dari_server.db") do set "SIZE2=%%~zA"
 if %SIZE2% LSS 1000 (
-    echo [ERROR] Berkas hasil unduhan terlalu kecil (%SIZE2% byte). Batal.
+    echo [ERROR] Berkas hasil unduhan terlalu kecil ^(%SIZE2% byte^). Batal.
     del "data\absensi_dari_server.db" >nul 2>nul
     pause
     exit /b 1
