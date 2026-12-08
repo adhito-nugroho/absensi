@@ -236,7 +236,7 @@ function label_waktu(string $waktu): string
     if ($ts === false) {
         return $waktu;
     }
-    return date('j', $ts) . ' ' . label_tanggal_singkat(date('Y-m-d', $ts))
+    return label_tanggal_singkat(date('Y-m-d', $ts))
         . ' ' . date('H:i', $ts);
 }
 

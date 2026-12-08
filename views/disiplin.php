@@ -26,6 +26,15 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
     <p class="page-description">
       Rincian pengurangan disiplin kerja per pegawai, mengikuti tujuh kategori borang kantor.
     </p>
+    <?php if ($info_impor): ?>
+      <p class="mt-2.5 inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 rounded-full bg-white px-3 py-1 text-[11px] text-slate-500 ring-1 ring-slate-200">
+        <?= ikon('file', 'h-3.5 w-3.5 shrink-0 text-slate-400') ?>
+        <span>Diimpor dari:</span>
+        <span class="font-medium text-slate-700"><?= e($info_impor['berkas']) ?></span>
+        <span class="text-slate-300">|</span>
+        <span><?= e(label_waktu((string) $info_impor['terakhir'])) ?></span>
+      </p>
+    <?php endif; ?>
   </div>
 
   <form method="get" action="index.php" class="flex flex-wrap items-end gap-2">
@@ -62,13 +71,6 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
   </form>
 </div>
 
-<?php if ($info_impor): ?>
-  <p class="mb-2 text-[11px] text-slate-500">
-    <?= ikon('file', 'inline h-3.5 w-3.5 mr-1 -mt-px') ?>
-    Diimpor dari: <span class="font-medium text-slate-700"><?= e($info_impor['berkas']) ?></span>
-    &middot; <?= e(label_waktu((string) $info_impor['terakhir'])) ?>
-  </p>
-<?php endif; ?>
 <?php if ($jenis_filter !== ''): ?>
   <p class="mb-4 text-[11px] text-amber-700">
     <b>TODO:</b> filter <b><?= e($jenis_opsi[$jenis_filter] ?? $jenis_filter) ?></b> hanya berlaku
