@@ -151,11 +151,6 @@ foreach ($baris as $b) {
       </div>
       <div class="stat-icon bg-white/15 text-white"><?= ikon('koin', 'h-5 w-5') ?></div>
     </div>
-    <div class="mt-3 border-t border-white/15 pt-2.5 text-[11px] leading-relaxed text-brand-100">
-      <?= $semuaRupiahNol
-          ? 'Masih 0 karena bobot & rupiah belum diisi.'
-          : 'Dijumlahkan dari seluruh kategori dan perilaku berakhlak.' ?>
-    </div>
   </div>
 </div>
 
