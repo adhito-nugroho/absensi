@@ -76,19 +76,35 @@ if errorlevel 1 (
     exit /b 23
 )
 
-REM --- 5. Rapikan ref lokal dan HEAD ---
-"%GIT%" -C "%REMOTE_DIR%" update-ref "refs/heads/%BRANCH%" "origin/%BRANCH%" >nul 2>nul
-
-REM Clone baru kadang punya HEAD menunjuk branch lain (mis. master) yang belum
-REM ada. Arahkan HEAD ke branch yang di-deploy supaya perintah git berikutnya
-REM tidak gagal.
-set "CURRENT_HEAD="
-for /f "delims=" %%H in ('""%GIT%" -C "%REMOTE_DIR%" symbolic-ref --short HEAD 2^>nul"') do set "CURRENT_HEAD=%%H"
+REM --- 5. Rapikan HEAD lebih dulu, baru ref lokal ---
+REM
+REM Urutan penting: pada clone baru, HEAD bisa menunjuk branch yang belum ada
+REM (mis. refs/heads/master). Perintah "update-ref" akan menolak dengan
+REM "Refusing to point HEAD outside of refs/" bila HEAD belum valid, jadi
+REM HEAD diperbaiki lebih dulu.
+REM
+REM HEAD dibaca langsung dari berkas, bukan lewat "git symbolic-ref", karena
+REM perintah itu mencetak "fatal: Refusing to point HEAD outside of refs/"
+REM pada clone baru dan membuat output deploy terlihat gagal.
+set "CURRENT_HEAD=_belum_ada_"
+if exist "%REMOTE_DIR%\.git\HEAD" (
+    for /f "usebackq delims=" %%H in ("%REMOTE_DIR%\.git\HEAD") do (
+        set "HEADLINE=%%H"
+        if "!HEADLINE:~0,16!"=="ref: refs/heads/" set "CURRENT_HEAD=!HEADLINE:~16!"
+    )
+)
 
 if not "%CURRENT_HEAD%"=="%BRANCH%" (
-    "%GIT%" -C "%REMOTE_DIR%" symbolic-ref HEAD "refs/heads/%BRANCH%" >nul 2>nul
-    echo [server] HEAD diarahkan ke branch %BRANCH% ^(sebelumnya: %CURRENT_HEAD%^)
+    echo ref: refs/heads/%BRANCH%>"%REMOTE_DIR%\.git\HEAD"
+    if "%CURRENT_HEAD%"=="_belum_ada_" (
+        echo [server] HEAD dibuat menunjuk branch %BRANCH%
+    ) else (
+        echo [server] HEAD diarahkan ke branch %BRANCH% ^(sebelumnya: %CURRENT_HEAD%^)
+    )
 )
+
+REM Baru sekarang ref lokal disamakan dengan origin.
+"%GIT%" -C "%REMOTE_DIR%" update-ref "refs/heads/%BRANCH%" "origin/%BRANCH%" >nul 2>nul
 
 REM --- 6. Laporkan hasil ---
 "%GIT%" -C "%REMOTE_DIR%" rev-parse --verify HEAD >nul 2>nul

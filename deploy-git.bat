@@ -101,15 +101,19 @@ echo.
 :: yang tidak dikenal git akan membuat SELURUH perintah checkout gagal.
 set "DEPLOY_PATHS=app assets views src tests index.php README.md .htaccess .gitignore package.json package-lock.json deploy-git.bat deploy-db.bat setup-server.bat setup-lokal.bat aktifkan-sqlite.bat cek-server.bat"
 
-:: Hapus index.lock (bisa tertinggal), fetch, lalu checkout hanya path kode.
-:: read-tree HEAD mengembalikan index ke kondisi commit, sehingga checkout
-:: path di bawah ini bersih tanpa menghapus data/.
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "%REMOTE_GIT% config --global --add safe.directory %REMOTE_DIR:\=/% && %%SystemRoot%%\System32\attrib.exe -R -S -H %REMOTE_DIR%\.git\index >nul 2>nul & del /F /Q %REMOTE_DIR%\.git\index.lock >nul 2>nul & %REMOTE_GIT% -C %REMOTE_DIR% fetch origin %BRANCH% && %REMOTE_GIT% -C %REMOTE_DIR% read-tree HEAD && %REMOTE_GIT% -C %REMOTE_DIR% checkout origin/%BRANCH% -- %DEPLOY_PATHS% && %REMOTE_GIT% -C %REMOTE_DIR% update-ref refs/heads/%BRANCH% origin/%BRANCH%"
+:: Perintah git dijalankan lewat berkas app\deploy-server.bat di server.
+:: Ini menghindari masalah parsing cmd.exe pada perintah panjang satu baris
+:: (karakter && , & , dan tanda kutip sering membuat perintah terpotong).
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% ^
+    "call %REMOTE_DIR%\app\deploy-server.bat %REMOTE_DIR% %BRANCH% %REMOTE_GIT% %DEPLOY_PATHS%"
 
 if errorlevel 1 (
     echo.
     echo [ERROR] Deploy kode di server gagal.
-    echo Periksa pesan error di atas (mis. .git\index rusak atau file terkunci).
+    echo Kode keluar: %errorlevel%
+    echo.
+    echo Bila pesan menyebut "not a git repository" atau "Jalankan setup-server.bat",
+    echo berarti aplikasi belum di-clone di server. Jalankan setup-server.bat dulu.
     pause
     exit /b 1
 )
