@@ -28,14 +28,21 @@ set "DB_REMOTE=%REMOTE_DIR%\data\absensi.db"
 :: Memakai folder data di aplikasi, bukan C:\Windows\Temp yang butuh hak admin.
 set "REMOTE_TEMP=%REMOTE_DIR%\data\_upload_absensi.db"
 
+:: --- PHP lokal (untuk memeriksa isi database) ---
+set "PHP_LOCAL=php"
+where php >nul 2>nul
+if errorlevel 1 (
+    for /d %%P in (D:\laragon\bin\php\php-*) do set "PHP_LOCAL=%%P\php.exe"
+)
+
 echo ======================================================
 echo  ABSENSI — SINKRONISASI DATABASE SQLITE
 echo  Lokal  : %DB_LOCAL%
 echo  Server : %DB_REMOTE%
 echo ======================================================
 echo.
-echo    1 = LOKAL  -> SERVER   (timpa database server)
-echo    2 = SERVER -> LOKAL    (ambil database server ke lokal)
+echo    1 = LOKAL  -^> SERVER   (timpa database server)
+echo    2 = SERVER -^> LOKAL    (ambil database server ke lokal)
 echo    3 = Batal
 echo.
 echo  Pilih 2 bila server sudah punya data yang lebih baru.
@@ -144,19 +151,62 @@ if %SIZE2% LSS 1000 (
     exit /b 1
 )
 
+REM Periksa apakah database server benar-benar berisi data. Database yang
+REM hanya berisi skema (belum pernah diunggah CSV) akan menimpa data lokal
+REM dengan kosong bila dipakai. Karena itu diperiksa dulu.
+echo Memeriksa isi database server...
+
+set "PEG_SERVER=0"
+set "ABS_SERVER=0"
+set "HASIL="
+REM usebackq + backtick; path TANPA tanda kutip karena cmd memotongnya di
+REM dalam for /f. Path relatif dipakai supaya tidak ada spasi.
+for /f "usebackq delims=" %%N in (`"%PHP_LOCAL%" app\hitung-db.php data\absensi_dari_server.db`) do set "HASIL=%%N"
+if not "%HASIL%"=="" (
+    for /f "tokens=1,2" %%A in ("%HASIL%") do (
+        set "PEG_SERVER=%%A"
+        set "ABS_SERVER=%%B"
+    )
+)
+
+echo   pegawai       : %PEG_SERVER%
+echo   baris absensi : %ABS_SERVER%
 echo.
-echo [2/3] Database server tersimpan sebagai: data\absensi_dari_server.db
-echo (%SIZE2% byte)
+
+if "%PEG_SERVER%"=="0" goto :server_kosong
+
+echo Database server berisi data.
+set "HASIL_LOKAL="
+for /f "usebackq delims=" %%N in (`"%PHP_LOCAL%" app\hitung-db.php data\absensi.db`) do set "HASIL_LOKAL=%%N"
+for /f "tokens=1,2" %%A in ("%HASIL_LOKAL%") do (
+    set "PEG_LOKAL=%%A"
+    set "ABS_LOKAL=%%B"
+)
+echo Database lokal sekarang: %PEG_LOKAL% pegawai, %ABS_LOKAL% baris.
 echo.
-echo [3/3] Selesai. Berkas LOKAL TIDAK ditimpa otomatis.
+goto :panduan_manual
+
+:server_kosong
+echo [PERINGATAN] Database server masih KOSONG ^(0 pegawai^).
 echo.
-echo Untuk memakai hasil unduhan sebagai database lokal:
+echo Kemungkinan besar CSV belum pernah diunggah di server.
+echo Menggunakan berkas ini akan menghapus data lokal Anda.
+echo.
+echo Berkas hasil unduhan tetap disimpan untuk pemeriksaan:
+echo   data\absensi_dari_server.db
+echo.
+
+:panduan_manual
+pause
+echo.
+echo ======================================================
+echo  DATABASE SERVER SUDAH DIUNDUH
+echo  Berkas: data\absensi_dari_server.db
+echo ======================================================
+echo.
+echo Berkas LOKAL TIDAK ditimpa otomatis. Untuk memakainya:
 echo   1. Tutup aplikasi lokal / hentikan Apache yang memakainya
 echo   2. rename data\absensi.db data\absensi_lama.db
 echo   3. rename data\absensi_dari_server.db data\absensi.db
 echo.
-echo ======================================================
-echo  DATABASE SERVER SUDAH DIUNDUH KE LOKAL
-echo ======================================================
-pause
 exit /b 0

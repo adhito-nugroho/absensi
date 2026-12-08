@@ -260,8 +260,28 @@ Untuk mengirim database dari lokal ke server (atau sebaliknya):
 deploy-db.bat       :: pilih arah 1 (lokal->server) atau 2 (server->lokal)
 ```
 
-Arah 2 **tidak** menimpa database lokal; hasilnya disimpan sebagai
-`data/absensi_dari_server.db` agar Anda bisa memeriksa dulu.
+Arah 2 **tidak** menimpa database lokal. Berkas hasil unduhan disimpan sebagai
+`data/absensi_dari_server.db`, dan isinya **diperiksa lebih dulu**:
+
+- Bila database server berisi data, jumlah pegawai dan barisnya ditampilkan
+  sebagai pembanding sebelum Anda memutuskan.
+- Bila database server **kosong** (0 pegawai — CSV belum pernah diunggah di
+  server), muncul peringatan bahwa memakainya akan menghapus data lokal.
+
+### Jebakan cmd.exe pada skrip deploy
+
+Beberapa kesalahan yang sudah diperbaiki dan diuji, agar tidak terulang:
+
+| Gejala | Penyebab |
+| --- | --- |
+| `> was unexpected at this time` | `if ... mkdir ... & git clone ...` — bagian setelah `&` selalu dijalankan |
+| `. was unexpected at this time` | Panah `->` di dalam `echo` dibaca sebagai operator redirect `>`, sehingga teks menu ditulis ke **berkas** bernama `SERVER` dan baris tidak tampil |
+| `The system cannot find the path specified` | Skrip bantu dipanggil dari `app\` yang belum ter-clone |
+| Skrip berhenti di tengah jalan | Batch menimpa dirinya sendiri saat berjalan (cmd berhenti seketika) |
+| `call :label` gagal dari dalam `for /f` | Label batch tidak bisa dipanggil dari sub-shell |
+| Hasil `for /f` kosong | Tanda kutip ganda di dalam `for /f "... in ('...')"` memotong perintah; gunakan `usebackq` + backtick |
+
+Semua panah pada teks menu harus ditulis `-^>` di dalam `echo`.
 
 ## Struktur
 
