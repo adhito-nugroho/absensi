@@ -1,0 +1,19 @@
+# Folder ini adalah folder APLIKASI di dalam website induk
+# (mis. C:\laragon\www\website-cdk\absensi).
+#
+# Yang perlu dijangkau browser hanya index.php dan folder assets/.
+# Sisanya (kode, dokumentasi, data) tidak boleh diunduh langsung.
+
+# Blokir berkas dokumentasi, skrip, dan konfigurasi di folder ini saja.
+<FilesMatch "\.(md|bat|json|lock|db|db-journal|sql|log|bak|ini|csv|xlsx|xls|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Jangan matikan DirectoryIndex atau rewrite milik website induk.
+# Aplikasi ini memakai URL relatif (index.php?r=...), jadi tidak butuh rewrite.

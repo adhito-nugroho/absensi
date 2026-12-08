@@ -12,13 +12,15 @@ set SERVER_IP=127.0.0.1
 set SERVER_PORT=2222
 
 :: --- Direktori aplikasi di server ---
-set "REMOTE_DIR=C:\laragon\www\absensi"
+:: Aplikasi ini adalah SUBFOLDER dari website induk (website-cdk).
+:: Karena itu .htaccess aplikasi harus tidak mengganggu website induk.
+set "REMOTE_DIR=C:\laragon\www\website-cdk\absensi"
 
 :: --- Branch yang di-deploy ---
 set BRANCH=main
 
 :: --- URL aplikasi di server ---
-set "APP_URL=http://localhost/absensi/"
+set "APP_URL=http://localhost/website-cdk/absensi/"
 
 :: --- Path binary di server (Windows Laragon) ---
 set "REMOTE_GIT=C:\laragon\bin\git\cmd\git.exe"
@@ -97,7 +99,7 @@ echo.
 ::
 :: PENTING: jangan menaruh path yang tidak ada di repository. Satu path saja
 :: yang tidak dikenal git akan membuat SELURUH perintah checkout gagal.
-set "DEPLOY_PATHS=app assets views src tests index.php README.md .gitignore package.json package-lock.json deploy-git.bat deploy-db.bat setup-server.bat setup-lokal.bat aktifkan-sqlite.bat cek-server.bat"
+set "DEPLOY_PATHS=app assets views src tests index.php README.md .htaccess .gitignore package.json package-lock.json deploy-git.bat deploy-db.bat setup-server.bat setup-lokal.bat aktifkan-sqlite.bat cek-server.bat"
 
 :: Hapus index.lock (bisa tertinggal), fetch, lalu checkout hanya path kode.
 :: read-tree HEAD mengembalikan index ke kondisi commit, sehingga checkout

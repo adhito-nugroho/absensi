@@ -112,6 +112,34 @@ Urutan tampil pegawai di **Rekap** dan **Rekap Disiplin** diatur di halaman
 
 Repository: <https://github.com/adhito-nugroho/absensi.git>
 
+**Lokasi di server:** `C:\laragon\www\website-cdk\absensi`
+**URL:** <http://localhost/website-cdk/absensi/>
+
+Aplikasi ini **subfolder dari website induk** (`website-cdk`), bukan situs
+tersendiri. Ini penting karena website induk punya `.htaccess` di root dengan
+rewrite rules agresif.
+
+### Sudah diuji: aman di dalam subfolder
+
+Disimulasikan dengan `.htaccess` asli milik `website-cdk`:
+
+| Uji | Hasil |
+| --- | --- |
+| `/_ujisub/` (website induk) | 200 — tetap normal |
+| `/_ujisub/absensi/` | 200 |
+| `/_ujisub/absensi/index.php?r=disiplin` | 200 |
+| `/_ujisub/absensi/assets/app.css` | 200 |
+| `/_ujisub/absensi/README.md` | 403 |
+| `/_ujisub/absensi/data/absensi.db` | 403 |
+| `/_ujisub/absensi/app/lib/db.php` | 403 |
+
+Catatan penting: `.htaccess` aplikasi **tidak** memakai `Require all denied`
+global (itu akan mematikan website induk), hanya `<FilesMatch>` untuk berkas
+dokumentasi/data. Aplikasi memakai URL relatif (`index.php?r=...`) sehingga
+tidak bertabrakan dengan rewrite milik induk.
+
+### Skrip deploy
+
 Skrip deploy tersedia (Windows, SSH lewat Cloudflare Tunnel):
 
 | Skrip | Kapan dipakai |

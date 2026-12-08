@@ -10,7 +10,7 @@ set SERVER_USER=adit
 set SERVER_IP=127.0.0.1
 set SERVER_PORT=2222
 
-set "REMOTE_DIR=C:\laragon\www\absensi"
+set "REMOTE_DIR=C:\laragon\www\website-cdk\absensi"
 set "REMOTE_PHP=C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe"
 set "REMOTE_GIT=C:\laragon\bin\git\cmd\git.exe"
 

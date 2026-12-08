@@ -13,7 +13,8 @@ set SERVER_IP=127.0.0.1
 set SERVER_PORT=2222
 
 :: --- Direktori aplikasi di server ---
-set "REMOTE_DIR=C:\laragon\www\absensi"
+:: Aplikasi ini adalah SUBFOLDER dari website induk.
+set "REMOTE_DIR=C:\laragon\www\website-cdk\absensi"
 
 :: --- Branch & repo ---
 set BRANCH=main
@@ -87,7 +88,7 @@ echo  2. Pastikan folder data/ bisa ditulis oleh Apache.
 echo     Folder data/ dibuat otomatis saat aplikasi pertama kali dibuka.
 echo.
 echo  3. Buka aplikasi di server:
-echo     http://localhost/absensi/
+echo     http://localhost/website-cdk/absensi/
 echo.
 echo  4. Unggah CSV lewat halaman Beranda. Database dibuat otomatis.
 echo.

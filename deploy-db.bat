@@ -21,7 +21,7 @@ set SERVER_IP=127.0.0.1
 set SERVER_PORT=2222
 
 :: --- Lokasi database di server (tujuan) ---
-set "REMOTE_DIR=C:\laragon\www\absensi"
+set "REMOTE_DIR=C:\laragon\www\website-cdk\absensi"
 set "DB_REMOTE=%REMOTE_DIR%\data\absensi.db"
 
 :: --- Berkas sementara di server ---
@@ -101,7 +101,7 @@ echo.
 echo ======================================================
 echo  DATABASE LOKAL SUDAH DIKIRIM KE SERVER
 echo  Cadangan berkas lama: %DB_REMOTE%.bak
-echo  URL : http://localhost/absensi/
+echo  URL : http://localhost/website-cdk/absensi/
 echo ======================================================
 pause
 exit /b 0
