@@ -203,6 +203,18 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
     </div>
   </div>
 
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 px-5 py-2.5 text-[10px] text-slate-500">
+    <span class="font-semibold text-slate-600">Warna nilai:</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-slate-400"></span>0 = tidak ada</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-600"></span>Tidak masuk</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-600"></span>Lupa absen</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-violet-600"></span>Apel/senam</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-orange-600"></span>Telat &ge;90</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-600"></span>Telat &lt;90</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-600"></span>Cuti</span>
+    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-fuchsia-600"></span>Berakhlak</span>
+  </div>
+
   <div class="table-scroll overflow-auto" data-scroll-x="disiplin">
     <table id="tabel-disiplin" class="data-table table-sticky min-w-[1280px]">
       <thead>
@@ -266,28 +278,28 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
               <?php endif; ?>
             </td>
 
-            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['tidak_masuk'] ? 'font-semibold text-rose-700' : 'text-slate-400' ?>"><?= (int) $b['tidak_masuk'] ?></td>
-            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['tidak_masuk_rupiah'] ? number_format((int) $b['tidak_masuk_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['tidak_masuk'] ? 'font-semibold text-rose-700' : 'text-slate-500' ?>"><?= (int) $b['tidak_masuk'] ?></td>
+            <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= $b['tidak_masuk_rupiah'] ? number_format((int) $b['tidak_masuk_rupiah'], 0, ',', '.') : '-' ?></td>
 
-            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['lupa_absen'] ? 'font-semibold text-amber-700' : 'text-slate-400' ?>"><?= (int) $b['lupa_absen'] ?></td>
-            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['lupa_absen_rupiah'] ? number_format((int) $b['lupa_absen_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['lupa_absen'] ? 'font-semibold text-amber-700' : 'text-slate-500' ?>"><?= (int) $b['lupa_absen'] ?></td>
+            <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= $b['lupa_absen_rupiah'] ? number_format((int) $b['lupa_absen_rupiah'], 0, ',', '.') : '-' ?></td>
 
-            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['tidak_apel'] ? 'font-semibold text-amber-700' : 'text-slate-400' ?>"><?= (int) $b['tidak_apel'] ?></td>
-            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['apel_rupiah'] ? number_format((int) $b['apel_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['tidak_apel'] ? 'font-semibold text-violet-700' : 'text-slate-500' ?>"><?= (int) $b['tidak_apel'] ?></td>
+            <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= $b['apel_rupiah'] ? number_format((int) $b['apel_rupiah'], 0, ',', '.') : '-' ?></td>
 
-            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['hari_ge90'] ? 'font-semibold text-rose-700' : 'text-slate-400' ?>"><?= (int) $b['hari_ge90'] ?></td>
-            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['telat90_rupiah'] ? number_format((int) $b['telat90_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['hari_ge90'] ? 'font-semibold text-orange-700' : 'text-slate-500' ?>"><?= (int) $b['hari_ge90'] ?></td>
+            <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= $b['telat90_rupiah'] ? number_format((int) $b['telat90_rupiah'], 0, ',', '.') : '-' ?></td>
 
-            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['menit_kurang90'] ? 'font-semibold text-slate-700' : 'text-slate-400' ?>"><?= (int) $b['menit_kurang90'] ?></td>
-            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['telat_kurang90_rupiah'] ? number_format((int) $b['telat_kurang90_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['menit_kurang90'] ? 'font-semibold text-sky-700' : 'text-slate-500' ?>"><?= (int) $b['menit_kurang90'] ?></td>
+            <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= $b['telat_kurang90_rupiah'] ? number_format((int) $b['telat_kurang90_rupiah'], 0, ',', '.') : '-' ?></td>
 
-            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['hari_cuti'] ? 'font-semibold text-sky-700' : 'text-slate-400' ?>"><?= (int) $b['hari_cuti'] ?></td>
-            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['cuti_rupiah'] ? number_format((int) $b['cuti_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="border-l border-slate-100 text-center tabular-nums <?= $b['hari_cuti'] ? 'font-semibold text-emerald-700' : 'text-slate-500' ?>"><?= (int) $b['hari_cuti'] ?></td>
+            <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= $b['cuti_rupiah'] ? number_format((int) $b['cuti_rupiah'], 0, ',', '.') : '-' ?></td>
 
             <td class="max-w-[190px] truncate border-l border-slate-100 text-slate-500"
                 title="<?= e($b['berakhlak_kriteria']) ?>"><?= e($b['berakhlak_kriteria']) ?: '-' ?></td>
-            <td class="text-center tabular-nums text-slate-500"><?= $b['berakhlak_bobot'] ? number_format((float) $b['berakhlak_bobot'], 1, ',', '.') : '-' ?></td>
-            <td class="text-right tabular-nums text-slate-400 <?= $rpClass ?>" data-kolom-rupiah><?= $b['berakhlak_rupiah'] ? number_format((int) $b['berakhlak_rupiah'], 0, ',', '.') : '-' ?></td>
+            <td class="text-center tabular-nums <?= $b['berakhlak_bobot'] ? 'font-semibold text-fuchsia-700' : 'text-slate-500' ?>"><?= $b['berakhlak_bobot'] ? number_format((float) $b['berakhlak_bobot'], 1, ',', '.') : '-' ?></td>
+            <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= $b['berakhlak_rupiah'] ? number_format((int) $b['berakhlak_rupiah'], 0, ',', '.') : '-' ?></td>
           </tr>
         <?php endforeach; ?>
         <tr id="disiplin-kosong" class="hidden">
@@ -300,17 +312,17 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
         <tr>
           <td class="text-xs font-semibold">TOTAL</td>
           <td class="border-l border-slate-200"></td><!-- Jenis: tidak dijumlah -->
-          <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['tidak_masuk'] ?></td>
-          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['tidak_masuk'], 0, ',', '.') ?></td>
-          <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['lupa_absen'] ?></td>
-          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['lupa_absen'], 0, ',', '.') ?></td>
-          <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['tidak_apel'] ?></td>
-          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['tidak_apel'], 0, ',', '.') ?></td>
-          <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['hari_ge90'] ?></td>
-          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['telat90'], 0, ',', '.') ?></td>
-          <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['menit_kurang90'] ?></td>
-          <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['telat_kurang90'], 0, ',', '.') ?></td>
-          <td class="border-l border-slate-200 text-center tabular-nums"><?= (int) $total['hari_cuti'] ?></td>
+          <td class="border-l border-slate-200 text-center tabular-nums <?= $total['tidak_masuk'] ? 'text-rose-700' : 'text-slate-500' ?>"><?= (int) $total['tidak_masuk'] ?></td>
+          <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['tidak_masuk'], 0, ',', '.') ?></td>
+          <td class="border-l border-slate-200 text-center tabular-nums <?= $total['lupa_absen'] ? 'text-amber-700' : 'text-slate-500' ?>"><?= (int) $total['lupa_absen'] ?></td>
+          <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['lupa_absen'], 0, ',', '.') ?></td>
+          <td class="border-l border-slate-200 text-center tabular-nums <?= $total['tidak_apel'] ? 'text-violet-700' : 'text-slate-500' ?>"><?= (int) $total['tidak_apel'] ?></td>
+          <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['tidak_apel'], 0, ',', '.') ?></td>
+          <td class="border-l border-slate-200 text-center tabular-nums <?= $total['hari_ge90'] ? 'text-orange-700' : 'text-slate-500' ?>"><?= (int) $total['hari_ge90'] ?></td>
+          <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['telat90'], 0, ',', '.') ?></td>
+          <td class="border-l border-slate-200 text-center tabular-nums <?= $total['menit_kurang90'] ? 'text-sky-700' : 'text-slate-500' ?>"><?= (int) $total['menit_kurang90'] ?></td>
+          <td class="text-right tabular-nums text-slate-500 <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['telat_kurang90'], 0, ',', '.') ?></td>
+          <td class="border-l border-slate-200 text-center tabular-nums <?= $total['hari_cuti'] ? 'text-emerald-700' : 'text-slate-500' ?>"><?= (int) $total['hari_cuti'] ?></td>
           <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format($rupiahKategori['cuti'], 0, ',', '.') ?></td>
           <td colspan="2" class="border-l border-slate-200 text-right text-xs <?= $rpClass ?>" data-kolom-rupiah>Total potongan</td>
           <td class="text-right tabular-nums <?= $rpClass ?>" data-kolom-rupiah><?= number_format((int) $total['rupiah'], 0, ',', '.') ?></td>
@@ -480,14 +492,14 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
       ? '<span class="text-slate-300">&mdash;</span>' : esc(v);
   }
 
-  function kat(v, satuan) {
+  function kat(v, satuan, warna) {
     var n = parseInt(v, 10);
     if (isNaN(n) || n === 0) {
-      return '<span class="text-slate-400">0</span>';
+      return '<span class="text-slate-500">0</span>';
     }
     var label = satuan
-      ? ' <span class="text-[10px] text-slate-400">' + satuan + '</span>' : '';
-    return '<span class="font-semibold text-amber-700">' + n + '</span>' + label;
+      ? ' <span class="text-[10px] text-slate-500">' + satuan + '</span>' : '';
+    return '<span class="font-semibold ' + (warna || 'text-slate-700') + '">' + n + '</span>' + label;
   }
 
   function statusIjin(v) {
@@ -546,14 +558,14 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
         + '<td class="py-1.5 pr-2 text-center tabular-nums">' + fmt(r.keluar) + '</td>'
         + '<td class="py-1.5 pr-2 text-center">' + ijin + '</td>'
         + '<td class="py-1.5 pr-2 text-center">' + statusIjin(r.ijin_approve) + '</td>'
-        + '<td class="py-1.5 pr-2 text-center tabular-nums">' + kat(k.tidak_masuk) + '</td>'
-        + '<td class="py-1.5 pr-2 text-center tabular-nums">' + kat(k.lupa_absen) + '</td>'
-        + '<td class="py-1.5 pr-2 text-center tabular-nums">' + kat(k.tidak_apel) + '</td>'
+        + '<td class="py-1.5 pr-2 text-center tabular-nums">' + kat(k.tidak_masuk, '', 'text-rose-700') + '</td>'
+        + '<td class="py-1.5 pr-2 text-center tabular-nums">' + kat(k.lupa_absen, '', 'text-amber-700') + '</td>'
+        + '<td class="py-1.5 pr-2 text-center tabular-nums">' + kat(k.tidak_apel, '', 'text-violet-700') + '</td>'
         + '<td class="py-1.5 pr-2 text-center tabular-nums" title="' + esc(rincianTelat) + '">'
-        + kat(k.telat90) + '</td>'
+        + kat(k.telat90, '', 'text-orange-700') + '</td>'
         + '<td class="py-1.5 pr-2 text-center tabular-nums" title="' + esc(rincianTelat) + '">'
-        + kat(k.telat_kurang90, 'mnt') + '</td>'
-        + '<td class="py-1.5 text-center tabular-nums">' + kat(k.cuti) + '</td>'
+        + kat(k.telat_kurang90, 'mnt', 'text-sky-700') + '</td>'
+        + '<td class="py-1.5 text-center tabular-nums">' + kat(k.cuti, '', 'text-emerald-700') + '</td>'
         + '</tr>';
     });
 
