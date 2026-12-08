@@ -71,6 +71,17 @@ function url(string $rute, array $query = []): string
     return 'index.php?' . http_build_query(array_merge(['r' => $rute], $query));
 }
 
+/**
+ * URL aset (CSS, JS) yang selalu benar tanpa peduli letak subfolder.
+ * Memakai path absolut dari root server berdasarkan SCRIPT_NAME.
+ */
+function aset(string $path): string
+{
+    // SCRIPT_NAME = /absensi/index.php atau /website-cdk/absensi/index.php, dll.
+    $dir = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+    return $dir . '/' . ltrim($path, '/');
+}
+
 function db_lokasi(): string
 {
     return db_path();
