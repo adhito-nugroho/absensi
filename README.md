@@ -138,6 +138,22 @@ global (itu akan mematikan website induk), hanya `<FilesMatch>` untuk berkas
 dokumentasi/data. Aplikasi memakai URL relatif (`index.php?r=...`) sehingga
 tidak bertabrakan dengan rewrite milik induk.
 
+### Cara kerja deploy
+
+`deploy-git.bat` menjalankan `app/deploy-server.bat` **di server** lewat SSH.
+Perintah git tidak ditulis sebagai satu baris panjang karena cmd.exe memotong
+pada karakter `&` dan tanda kutip (gejala: `. was unexpected at this time`).
+
+Dua masalah pada clone baru yang sudah ditangani:
+
+| Masalah | Penyebab | Perbaikan |
+| --- | --- | --- |
+| `Not a valid object name HEAD` | Clone baru: HEAD belum menunjuk commit | `read-tree origin/main`, bukan `read-tree HEAD` |
+| `Refusing to point HEAD outside of refs` | HEAD menunjuk branch `master` yang belum ada | `.git/HEAD` diarahkan ke `main` sebelum `update-ref` |
+
+Sudah diuji pada repo kosong: deploy pertama berhasil, deploy ulang berhasil,
+dan `data/` selalu utuh.
+
 ### Skrip deploy
 
 Skrip deploy tersedia (Windows, SSH lewat Cloudflare Tunnel):
