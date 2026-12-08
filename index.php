@@ -66,6 +66,12 @@ try {
         case 'disiplin_xlsx':
             route_disiplin_xlsx($pdo);
             break;
+        case 'disiplin_setting':
+            route_disiplin_setting($pdo);
+            break;
+        case 'disiplin_detail':
+            route_disiplin_detail($pdo);
+            break;
         default:
             http_response_code(404);
             view('galat', ['judul' => 'Halaman tidak ditemukan', 'pesan' => "Rute '$rute' tidak ada."]);
@@ -448,6 +454,93 @@ function route_disiplin(PDO $pdo): void
     $bulanTersedia = $pdo->query(
         'SELECT DISTINCT substr(tgl, 1, 7) AS b FROM absensi_mentah ORDER BY b'
     )->fetchAll(PDO::FETCH_COLUMN);
+    $bulan = bersih($_GET['bulan'] ?? '');
+    if ($bulan === '') {
+        $bulan = $bulanTersedia ? end($bulanTersedia) : date('Y-m');
+    }
+
+    // Filter jenis kepegawaian (hanya untuk tampilan, tidak memengaruhi rumus).
+    // Nilai mengikuti data: PNS, PPPK, PPPK PW.
+    $jenisOpsi = [
+        '' => 'Semua',
+        'PNS' => 'PNS saja',
+        'PPPK' => 'PPPK',
+        'PPPK PW' => 'PPPK PW',
+    ];
+    $jenisFilter = bersih($_GET['jenis'] ?? '');
+    if (!array_key_exists($jenisFilter, $jenisOpsi)) {
+        $jenisFilter = '';
+    }
+
+    // Muat jenis dari tabel pegawai; data mentah dipakai sebagai cadangan
+    // bila ada NIP yang belum tercatat di tabel pegawai.
+    $peta_jenis = [];
+    foreach ($pdo->query("SELECT nip, jenis FROM pegawai WHERE jenis != ''") as $r) {
+        $peta_jenis[$r['nip']] = $r['jenis'];
+    }
+    foreach ($pdo->query(
+        "SELECT nip, MAX(jenis) AS jenis FROM absensi_mentah WHERE jenis != '' GROUP BY nip"
+    ) as $r) {
+        if (($peta_jenis[$r['nip']] ?? '') === '') {
+            $peta_jenis[$r['nip']] = $r['jenis'];
+        }
+    }
+
+    $baris = disiplin_hitung($pdo, $bulan);
+
+    // Tambahkan kolom jenis ke tiap baris hasil hitung.
+    foreach ($baris as &$b) {
+        $b['jenis'] = $peta_jenis[$b['nip']] ?? '';
+    }
+    unset($b);
+
+    // Terapkan filter setelah hitung — angka tidak berubah.
+    if ($jenisFilter !== '') {
+        $baris = array_values(array_filter(
+            $baris,
+            static fn($b) => $b['jenis'] === $jenisFilter
+        ));
+    }
+
+    $setting = disiplin_setting_muat($pdo);
+
+    // Flag apakah semua nilai rupiah masih 0 (belum diisi).
+    $semuaRupiahNol = true;
+    foreach (DISIPLIN_SETTING_AWAL as $kunci => [$default, $_ket]) {
+        if (str_ends_with($kunci, '_rupiah') && (int) ($setting[$kunci] ?? 0) !== 0) {
+            $semuaRupiahNol = false;
+            break;
+        }
+    }
+
+    // Muat info berkas impor terakhir untuk header.
+    $berkasImpor = $pdo->prepare(
+        "SELECT berkas, MAX(diimpor_pada) AS terakhir FROM absensi_mentah
+         WHERE berkas != '' AND substr(tgl,1,7) = ? GROUP BY berkas
+         ORDER BY terakhir DESC LIMIT 1"
+    );
+    $berkasImpor->execute([$bulan]);
+    $infoImpor = $berkasImpor->fetch() ?: null;
+
+    view('disiplin', [
+        'judul' => 'Rekap Disiplin',
+        'aktif' => 'disiplin',
+        'bulan' => $bulan,
+        'bulan_tersedia' => $bulanTersedia,
+        'baris' => $baris,
+        'total' => disiplin_total($baris),
+        'semuaRupiahNol' => $semuaRupiahNol,
+        'jenis_opsi' => $jenisOpsi,
+        'jenis_filter' => $jenisFilter,
+        'info_impor' => $infoImpor,
+    ]);
+}
+
+function route_disiplin_setting(PDO $pdo): void
+{
+    $bulanTersedia = $pdo->query(
+        'SELECT DISTINCT substr(tgl, 1, 7) AS b FROM absensi_mentah ORDER BY b'
+    )->fetchAll(PDO::FETCH_COLUMN);
     $bulan = bersih($_POST['bulan'] ?? $_GET['bulan'] ?? '');
     if ($bulan === '') {
         $bulan = $bulanTersedia ? end($bulanTersedia) : date('Y-m');
@@ -457,17 +550,16 @@ function route_disiplin(PDO $pdo): void
         $aksi = bersih($_POST['aksi'] ?? '');
 
         if ($aksi === 'simpan_bobot') {
-            foreach ($_POST['kunci'] ?? [] as $kunci) {
-                $kunci = bersih($kunci);
+            foreach (array_keys(DISIPLIN_SETTING_AWAL) as $kunci) {
                 $nilai = bersih($_POST["nilai_$kunci"] ?? '');
                 if (!preg_match('/^-?\d+(\.[0-9]+)?$/', $nilai)) {
                     flash('galat', "Nilai untuk $kunci harus angka.");
-                    redirect('disiplin', ['bulan' => $bulan]);
+                    redirect('disiplin_setting', ['bulan' => $bulan]);
                 }
                 disiplin_setting_set($pdo, $kunci, $nilai);
             }
             flash('sukses', 'Bobot & rupiah disimpan.');
-            redirect('disiplin', ['bulan' => $bulan]);
+            redirect('disiplin_setting', ['bulan' => $bulan]);
         }
 
         if ($aksi === 'simpan_berakhlak') {
@@ -479,13 +571,13 @@ function route_disiplin(PDO $pdo): void
                 if (!preg_match('/^-?\d+(\.\d+)?$/', $bobot)
                     || !preg_match('/^-?\d+$/', $rupiah)) {
                     flash('galat', 'Bobot/rupiah perilaku berakhlak harus angka.');
-                    redirect('disiplin', ['bulan' => $bulan]);
+                    redirect('disiplin_setting', ['bulan' => $bulan]);
                 }
                 disiplin_simpan_berakhlak($pdo, $nip, $bulan, $kriteria,
                     (float) $bobot, (int) $rupiah);
             }
             flash('sukses', 'Perilaku berakhlak disimpan.');
-            redirect('disiplin', ['bulan' => $bulan]);
+            redirect('disiplin_setting', ['bulan' => $bulan]);
         }
 
         if ($aksi === 'upacara_tambah') {
@@ -497,38 +589,47 @@ function route_disiplin(PDO $pdo): void
                 upacara_set($pdo, $tgl, $ket !== '' ? $ket : 'Upacara', 'manual');
                 flash('sukses', 'Tanggal upacara ditambahkan: ' . $tgl);
             }
-            redirect('disiplin', ['bulan' => $bulan]);
+            redirect('disiplin_setting', ['bulan' => $bulan]);
         }
 
         if ($aksi === 'upacara_hapus') {
             $tgl = bersih($_POST['tgl_upacara'] ?? '');
             upacara_hapus($pdo, $tgl);
             flash('sukses', 'Tanggal upacara dihapus: ' . $tgl);
-            redirect('disiplin', ['bulan' => $bulan]);
+            redirect('disiplin_setting', ['bulan' => $bulan]);
         }
 
         if ($aksi === 'upacara_auto') {
             $n = upacara_isi_otomatis($pdo, $bulan);
             flash('sukses', "Deteksi otomatis: $n tanggal upacara ditambahkan dari workcode.");
-            redirect('disiplin', ['bulan' => $bulan]);
+            redirect('disiplin_setting', ['bulan' => $bulan]);
         }
     }
 
-    $baris = disiplin_hitung($pdo, $bulan);
+    // Daftar pegawai + nilai berakhlak bulan ini untuk form.
+    $pegawai = $pdo->prepare(
+        'SELECT p.nip, p.nama,
+                b.kriteria AS berakhlak_kriteria,
+                b.bobot_persen AS berakhlak_bobot,
+                b.rupiah AS berakhlak_rupiah
+         FROM pegawai p
+         LEFT JOIN disiplin_berakhlak b ON b.nip = p.nip AND b.bulan = ?
+         ORDER BY CASE WHEN p.urutan = 0 THEN 1 ELSE 0 END, p.urutan, p.nama'
+    );
+    $pegawai->execute([$bulan]);
 
-    view('disiplin', [
-        'judul' => 'Rekap Disiplin',
-        'aktif' => 'disiplin',
+    view('disiplin_setting', [
+        'judul' => 'Pengaturan Disiplin',
+        'aktif' => 'disiplin_setting',
         'bulan' => $bulan,
         'bulan_tersedia' => $bulanTersedia,
-        'baris' => $baris,
-        'total' => disiplin_total($baris),
         'setting' => disiplin_setting_muat($pdo),
         'setting_def' => DISIPLIN_SETTING_AWAL,
         'upacara' => upacara_muat($pdo, $bulan),
         'upacara_auto' => upacara_deteksi_otomatis($pdo, $bulan),
         'upacara_ganda' => upacara_label_ganda($pdo, $bulan),
         'semua_tanggal' => tanggal_dalam_bulan($bulan),
+        'pegawai' => $pegawai->fetchAll(),
     ]);
 }
 
@@ -540,6 +641,25 @@ function route_disiplin_xlsx(PDO $pdo): void
         redirect('disiplin');
     }
     excel_kirim_disiplin($pdo, $bulan);
+}
+
+/**
+ * API JSON — detail harian satu pegawai (read-only).
+ * Hanya SELECT; tidak mengubah data atau perhitungan.
+ */
+function route_disiplin_detail(PDO $pdo): void
+{
+    $nip = bersih($_GET['nip'] ?? '');
+    $bulan = bersih($_GET['bulan'] ?? '');
+    if ($nip === '' || $bulan === '') {
+        http_response_code(400);
+        header('Content-Type: application/json');
+        echo json_encode(['galat' => 'Parameter nip dan bulan wajib diisi.']);
+        return;
+    }
+    $baris = disiplin_detail_harian($pdo, $nip, $bulan);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($baris, JSON_UNESCAPED_UNICODE);
 }
 
 function route_konfigurasi(PDO $pdo): void
