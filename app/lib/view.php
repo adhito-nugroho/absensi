@@ -82,6 +82,51 @@ function aset(string $path): string
     return $dir . '/' . ltrim($path, '/');
 }
 
+/**
+ * Informasi database aktif.
+ * Mengembalikan array:
+ *   path       - path DB yang sedang dipakai
+ *   dari_env   - true bila dari env ABSENSI_DB
+ *   db_lain    - array path DB lain yang ditemukan terbaca (kandidat konflik)
+ */
+function db_info(): array
+{
+    // Satu-satunya sumber path aktif adalah db_path() (db.php), yang membaca
+    // ABSENSI_DB atau <root>/data/absensi.db. Jangan menyusun path di view.
+    $path = db_path();
+    $dariEnv = (getenv('ABSENSI_DB') !== false && getenv('ABSENSI_DB') !== '');
+    $aktif = realpath($path) ?: $path;
+
+    // Deteksi file database lain yang bisa dibaca. Ini penting karena deploy
+    // manual / salinan dari server bisa meninggalkan file .db kedua di data/.
+    $kandidat = [];
+    $daftar = [$path];
+    $dataDir = root_dir() . DIRECTORY_SEPARATOR . 'data';
+    foreach (['*.db', '*.sqlite', '*.sqlite3'] as $pola) {
+        foreach (glob($dataDir . DIRECTORY_SEPARATOR . $pola) ?: [] as $berkas) {
+            $daftar[] = $berkas;
+        }
+    }
+
+    foreach ($daftar as $berkas) {
+        if (!is_file($berkas) || !is_readable($berkas)) {
+            continue;
+        }
+        $nyata = realpath($berkas) ?: $berkas;
+        if ($nyata === $aktif) {
+            continue;
+        }
+        $kandidat[$nyata] = $berkas;
+    }
+    ksort($kandidat);
+
+    return [
+        'path' => $path,
+        'dari_env' => $dariEnv,
+        'db_lain' => array_values($kandidat),
+    ];
+}
+
 function db_lokasi(): string
 {
     return db_path();

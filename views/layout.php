@@ -19,11 +19,13 @@ $menu = [
             'jadwal' => ['label' => 'Jadwal Sesi', 'rute' => 'jadwal', 'ikon' => 'jadwal'],
             'pegawai' => ['label' => 'Pegawai', 'rute' => 'pegawai', 'ikon' => 'pegawai'],
             'ijin' => ['label' => 'Aturan Ijin', 'rute' => 'ijin', 'ikon' => 'ijin'],
+            'disiplin_setting' => ['label' => 'Pengaturan Disiplin', 'rute' => 'disiplin_setting', 'ikon' => 'disiplin'],
             'konfigurasi' => ['label' => 'Konfigurasi', 'rute' => 'konfigurasi', 'ikon' => 'konfigurasi'],
         ],
     ],
 ];
 $flashList = ambil_flash();
+$dbInfo = db_info();
 ?>
 <!doctype html>
 <html lang="id">
@@ -76,17 +78,27 @@ $flashList = ambil_flash();
     </nav>
 
     <div class="shrink-0 border-t border-slate-100 p-3">
-      <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+      <div class="rounded-xl border <?= $dbInfo['db_lain'] ? 'border-amber-200 bg-amber-50/80' : 'border-slate-200 bg-slate-50/80' ?> p-3">
         <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
           <?= ikon('database', 'h-4 w-4 text-slate-400') ?>
-          Database lokal
+          Database aktif
+          <?php if ($dbInfo['dari_env']): ?>
+            <span class="ml-auto badge badge-blue" title="Dari variabel lingkungan ABSENSI_DB">ENV</span>
+          <?php endif; ?>
         </div>
-        <p class="mt-1 truncate text-[10px] leading-relaxed text-slate-400"
-           title="<?= e(db_lokasi()) ?>"><?= e(db_lokasi()) ?></p>
-        <div class="mt-2 inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-700">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-          Siap dipakai
-        </div>
+        <p class="mt-1 break-all text-[10px] leading-relaxed text-slate-500"
+           title="<?= e($dbInfo['path']) ?>"><?= e($dbInfo['path']) ?></p>
+        <?php if ($dbInfo['db_lain']): ?>
+          <div class="mt-2 flex items-start gap-1.5 text-[10px] font-medium text-amber-700">
+            <?= ikon('alert', 'h-3.5 w-3.5 shrink-0 mt-px') ?>
+            <span><?= count($dbInfo['db_lain']) ?> file database lain terbaca — lihat peringatan di atas.</span>
+          </div>
+        <?php else: ?>
+          <div class="mt-2 inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-700">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            Hanya satu database terdeteksi
+          </div>
+        <?php endif; ?>
       </div>
     </div>
   </aside>
@@ -117,6 +129,23 @@ $flashList = ambil_flash();
     </header>
 
     <main class="content" id="konten-utama">
+      <?php if ($dbInfo['db_lain']): ?>
+        <div class="alert alert-warning mb-4" role="alert">
+          <?= ikon('alert', 'h-5 w-5 shrink-0') ?>
+          <div>
+            <b>Peringatan: lebih dari satu file database terbaca.</b>
+            Aplikasi hanya memakai <code class="rounded bg-white/60 px-1 py-0.5"><?= e($dbInfo['path']) ?></code>.
+            File lain yang juga bisa dibaca:
+            <ul class="mt-1 list-disc pl-5">
+              <?php foreach ($dbInfo['db_lain'] as $lain): ?>
+                <li><code class="rounded bg-white/60 px-1 py-0.5"><?= e($lain) ?></code></li>
+              <?php endforeach; ?>
+            </ul>
+            Hapus atau pindahkan file lain bila bukan cadangan yang disengaja.
+          </div>
+        </div>
+      <?php endif; ?>
+
       <?php foreach ($flashList as $f): ?>
         <?php $galat = $f['jenis'] === 'galat'; ?>
         <div class="alert flash-in mb-4 <?= $galat ? 'alert-error' : 'alert-success' ?>"
@@ -141,7 +170,10 @@ $flashList = ambil_flash();
         <span>Rekap Absensi &middot; CDK Wilayah Bojonegoro</span>
         <span class="max-w-full truncate">
           Database:
-          <code class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-500"><?= e(db_lokasi()) ?></code>
+          <code class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-500"><?= e($dbInfo['path']) ?></code>
+          <?php if ($dbInfo['db_lain']): ?>
+            <span class="badge badge-amber ml-1" title="Ada DB lain yang terbaca di path berbeda">⚠ 2 DB</span>
+          <?php endif; ?>
         </span>
       </div>
     </footer>
