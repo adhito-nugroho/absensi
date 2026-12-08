@@ -38,7 +38,19 @@ echo [2/4] Mencadangkan php.ini dan mengaktifkan ekstensi...
 echo *(Jika diminta password SSH, masukkan password akun server)*
 echo.
 
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%REMOTE_DIR%\app\aktifkan-sqlite-server.bat"" ""%REMOTE_INI%"""
+:: Skrip bantu dikirim lewat scp ke folder .deploy (di luar DEPLOY_PATHS),
+:: supaya tidak tertimpa saat deploy kode berjalan.
+set "RUN_DIR=%REMOTE_DIR%\.deploy"
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist ""%RUN_DIR%"" mkdir ""%RUN_DIR%""" 2>nul
+scp -P %SERVER_PORT% "app\aktifkan-sqlite-server.bat" "%SERVER_USER%@%SERVER_IP%:%RUN_DIR:\=/%/aktifkan-sqlite-server.bat"
+if errorlevel 1 (
+    echo [ERROR] Gagal mengirim skrip bantu ke server.
+    echo Pastikan folder %REMOTE_DIR% sudah ada ^(jalankan setup-server.bat^).
+    pause
+    exit /b 1
+)
+
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%RUN_DIR%\aktifkan-sqlite-server.bat"" ""%REMOTE_INI%"""
 
 if errorlevel 1 (
     echo.

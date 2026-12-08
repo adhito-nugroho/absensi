@@ -89,7 +89,20 @@ echo Upload OK.
 echo.
 echo [3/3] Mengganti database di server (berkas lama dicadangkan)...
 echo.
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%REMOTE_DIR%\app\pasang-database.bat"" ""%REMOTE_TEMP%"" ""%DB_REMOTE%"""
+:: Skrip bantu dikirim lewat scp ke folder .deploy (di luar DEPLOY_PATHS),
+:: supaya tidak tertimpa saat deploy kode berjalan.
+set "RUN_DIR=%REMOTE_DIR%\.deploy"
+
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist ""%RUN_DIR%"" mkdir ""%RUN_DIR%""" 2>nul
+scp -P %SERVER_PORT% "app\pasang-database.bat" "%SERVER_USER%@%SERVER_IP%:%RUN_DIR:\=/%/pasang-database.bat"
+if errorlevel 1 (
+    echo [ERROR] Gagal mengirim skrip bantu ke server.
+    echo Pastikan folder %REMOTE_DIR% sudah ada ^(jalankan setup-server.bat^).
+    pause
+    exit /b 1
+)
+
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%RUN_DIR%\pasang-database.bat"" ""%REMOTE_TEMP%"" ""%DB_REMOTE%"""
 
 if errorlevel 1 (
     echo.

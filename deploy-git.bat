@@ -96,19 +96,46 @@ echo CATATAN: folder data\ di server tidak disentuh (database aman).
 echo.
 
 :: Path yang di-deploy. data/ dan node_modules/ TIDAK termasuk.
-:: Folder app/ sudah mencakup skrip bantu server di dalamnya
-:: (deploy-server.bat, siapkan-skema.bat, pasang-database.bat,
-::  aktifkan-sqlite-server.bat).
 ::
 :: PENTING: jangan menaruh path yang tidak ada di repository. Satu path saja
 :: yang tidak dikenal git akan membuat SELURUH perintah checkout gagal.
 set "DEPLOY_PATHS=app assets views src tests index.php README.md .htaccess .gitignore package.json package-lock.json deploy-git.bat deploy-db.bat setup-server.bat setup-lokal.bat aktifkan-sqlite.bat cek-server.bat"
 
-:: Perintah git dijalankan lewat berkas app\deploy-server.bat di server.
-:: Ini menghindari masalah parsing cmd.exe pada perintah panjang satu baris
-:: (karakter && , & , dan tanda kutip sering membuat perintah terpotong).
+:: ------------------------------------------------------------------
+:: Skrip bantu DIKIRIM ke server lewat scp sebelum dijalankan.
+::
+:: Kenapa tidak dipanggil langsung dari app\? Karena app\ ikut di-checkout
+:: oleh skrip itu sendiri. Saat checkout menimpa deploy-server.bat yang
+:: sedang berjalan, cmd.exe langsung berhenti dan sisa perintah tidak
+:: pernah dieksekusi. Dengan menyalin ke lokasi di luar DEPLOY_PATHS,
+:: skrip yang berjalan tidak pernah tertimpa.
+:: ------------------------------------------------------------------
+set "RUN_DIR=%REMOTE_DIR%\.deploy"
+set "RUN_SCRIPT=%RUN_DIR%\deploy-server.bat"
+
+echo [2/3] Mengirim skrip deploy ke server...
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist ""%RUN_DIR%"" mkdir ""%RUN_DIR%""" 2>nul
+
+scp -P %SERVER_PORT% "app\deploy-server.bat" "%SERVER_USER%@%SERVER_IP%:%RUN_DIR:\=/%/deploy-server.bat"
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Gagal mengirim skrip deploy ke server.
+    echo.
+    echo Kemungkinan penyebab dan solusinya:
+    echo   1. Folder aplikasi belum ada di server
+    echo      -^> Jalankan setup-server.bat SEKALI.
+    echo   2. Folder ada tapi bukan repository git
+    echo      -^> Jalankan setup-server.bat, pilih opsi pindahkan ke cadangan.
+    echo   3. SSH tunnel Cloudflare tidak aktif
+    echo      -^> Pastikan tunnel jalan dan port %SERVER_PORT% bisa dihubungi.
+    echo.
+    pause
+    exit /b 1
+)
+echo.
+
 ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% ^
-    "call %REMOTE_DIR%\app\deploy-server.bat %REMOTE_DIR% %BRANCH% %REMOTE_GIT% %DEPLOY_PATHS%"
+    "call ""%RUN_SCRIPT%"" ""%REMOTE_DIR%"" ""%BRANCH%"" ""%REMOTE_GIT%"" %DEPLOY_PATHS%"
 
 if errorlevel 1 (
     echo.
@@ -133,7 +160,11 @@ ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "if not exist ""%REMOTE_DIR%\data
 :: Skema dibuat otomatis oleh aplikasi. Skrip server ini memastikan skema
 :: dan data awal (jadwal, aturan ijin, bobot disiplin) siap, tanpa menyentuh
 :: data absensi yang sudah ada.
-ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%REMOTE_DIR%\app\siapkan-skema.bat"" ""%REMOTE_DIR%"" ""%REMOTE_PHP%"""
+::
+:: Skrip ini juga dikirim lewat scp, bukan dipanggil dari app\, dengan alasan
+:: yang sama seperti deploy-server.bat di atas.
+scp -P %SERVER_PORT% "app\siapkan-skema.bat" "%SERVER_USER%@%SERVER_IP%:%RUN_DIR:\=/%/siapkan-skema.bat"
+ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% "call ""%RUN_DIR%\siapkan-skema.bat"" ""%REMOTE_DIR%"" ""%REMOTE_PHP%"""
 
 if errorlevel 1 (
     echo.

@@ -14,17 +14,30 @@ REM    %4.. = daftar path yang di-checkout
 REM =======================================================
 setlocal enabledelayedexpansion
 
+REM %~1 membuang tanda kutip pembungkus. Jika pemanggil mengirim path yang
+REM sudah dibungkus tanda kutip ganda ("" "C:\path" "" lewat ssh), sisa
+REM tanda kutip bisa ikut terbawa. Baris di bawah membersihkannya.
 set "REMOTE_DIR=%~1"
+set "REMOTE_DIR=%REMOTE_DIR:"=%"
 set "BRANCH=%~2"
+set "BRANCH=%BRANCH:"=%"
 set "GIT=%~3"
+set "GIT=%GIT:"=%"
 shift
 shift
 shift
 
+if "%REMOTE_DIR%"=="" (
+    echo [server] GAGAL: argumen direktori kosong.
+    exit /b 19
+)
+
 set "DEPLOY_PATHS="
 :loop
 if "%~1"=="" goto done
-set "DEPLOY_PATHS=!DEPLOY_PATHS! %1"
+set "ARG=%~1"
+set "ARG=%ARG:"=%"
+set "DEPLOY_PATHS=!DEPLOY_PATHS! !ARG!"
 shift
 goto loop
 :done

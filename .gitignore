@@ -31,3 +31,7 @@ Thumbs.db
 # === Catatan lokal Command Code (bukan bagian aplikasi) ===
 .commandcode/
 .superpowers/
+
+# === Skrip bantu deploy yang dikirim ke server saat deploy ===
+# Dibuat otomatis di server, tidak perlu masuk repository.
+.deploy/

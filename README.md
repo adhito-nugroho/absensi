@@ -142,16 +142,25 @@ tidak bertabrakan dengan rewrite milik induk.
 
 Perintah git **tidak** ditulis sebagai satu baris panjang lewat ssh. cmd.exe
 memotong perintah pada karakter `&`, sehingga muncul error seperti
-`> was unexpected at this time` dan `. was unexpected at this time`.
+`> was unexpected at this time`.
 
-Sebagai gantinya, tiap tugas punya skrip kecil **di server** (folder `app/`):
+Sebagai gantinya, skrip bantu **dikirim ke server lewat `scp`** ke folder
+`<aplikasi>\.deploy\`, lalu dijalankan di sana:
 
 | Skrip server | Dipanggil oleh | Tugas |
 | --- | --- | --- |
-| `app/deploy-server.bat` | `deploy-git.bat` | fetch, checkout path kode, rapikan HEAD |
-| `app/siapkan-skema.bat` | `deploy-git.bat` | buat skema database bila belum ada |
-| `app/pasang-database.bat` | `deploy-db.bat` | cadangkan lalu pasang database baru |
-| `app/aktifkan-sqlite-server.bat` | `aktifkan-sqlite.bat` | hapus komentar di php.ini |
+| `deploy-server.bat` | `deploy-git.bat` | fetch, checkout path kode, rapikan HEAD |
+| `siapkan-skema.bat` | `deploy-git.bat` | buat skema database bila belum ada |
+| `pasang-database.bat` | `deploy-db.bat` | cadangkan lalu pasang database baru |
+| `aktifkan-sqlite-server.bat` | `aktifkan-sqlite.bat` | hapus komentar di php.ini |
+
+**Kenapa dikirim lewat scp, bukan dipanggil dari `app\`?**
+Skrip deploy ada di dalam `app\`, dan `app\` ikut di-checkout oleh skrip itu
+sendiri. Saat `git checkout` menimpa `deploy-server.bat` yang **sedang
+berjalan**, cmd.exe langsung berhenti di tengah jalan — sisa perintah tidak
+pernah dieksekusi. Sudah diuji: batch yang menimpa dirinya sendiri berhenti
+setelah baris pertama. Karena itu skrip disalin ke `.deploy\` yang berada di
+luar `DEPLOY_PATHS`.
 
 Masalah clone baru yang sudah ditangani:
 
@@ -159,10 +168,11 @@ Masalah clone baru yang sudah ditangani:
 | --- | --- | --- |
 | `Not a valid object name HEAD` | Clone baru: HEAD belum menunjuk commit | `read-tree origin/main`, bukan `read-tree HEAD` |
 | `Refusing to point HEAD outside of refs` | HEAD menunjuk `master` yang belum ada | `.git/HEAD` diarahkan ke `main` lebih dulu |
+| `The system cannot find the path specified` | Skrip dipanggil dari `app\` padahal folder belum ter-clone | Skrip dikirim lewat scp ke `.deploy\` |
 | `> was unexpected at this time` | `if ... mkdir ... & git clone ...` — bagian setelah `&` selalu jalan | Semua cabang memakai blok `( )` atau `goto` |
 
-Sudah diuji pada repo kosong: deploy pertama berhasil, deploy ulang berhasil,
-dan `data/` selalu utuh.
+Sudah diuji pada repo kosong dan pada deploy berulang: kode ter-update,
+`data/` selalu utuh, HEAD valid, skrip tidak tertimpa.
 
 ### `setup-server.bat` tidak menghapus apa pun
 
