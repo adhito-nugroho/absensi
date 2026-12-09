@@ -64,10 +64,6 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
       <?= ikon('download', 'h-4 w-4') ?>
       Unduh Excel
     </a>
-    <a href="<?= e(url('disiplin_setting', ['bulan' => $bulan])) ?>" class="btn btn-secondary">
-      <?= ikon('konfigurasi', 'h-4 w-4') ?>
-      Pengaturan
-    </a>
   </form>
 </div>
 
