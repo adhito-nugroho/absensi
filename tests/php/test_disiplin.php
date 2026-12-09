@@ -280,6 +280,23 @@ cek_sama('urutan: yang 0 ditaruh paling akhir', $nipTerbalik[0], end($denganNol)
 // Kembalikan urutan normal untuk test berikutnya
 db_simpan_urutan_pegawai($pdo, array_column($awal, 'nip'));
 
+// Urutan awal hanya mengisi bila belum ada urutan yang diatur.
+$dbfileUrut = $dbfile . '.urut';
+if (is_file($dbfileUrut)) {
+    unlink($dbfileUrut);
+}
+$pdoUrut = db_siapkan(db_connect($dbfileUrut));
+impor_csv($pdoUrut, $CONTOH);
+cek_sama('urutan awal: semua 34 pegawai terisi', 34, db_terapkan_urutan_awal($pdoUrut));
+$daftarAwal = array_column(db_pegawai_berurut($pdoUrut), 'nip');
+cek_sama('urutan awal: pertama ENDANG', '197603282000032003', $daftarAwal[0]);
+cek_sama('urutan awal: terakhir MUHIMATUN (P3K)', '199505092022212001',
+    $daftarAwal[count($daftarAwal) - 1]);
+db_simpan_urutan_pegawai($pdoUrut, array_reverse($daftarAwal));
+cek_sama('urutan awal: susunan manual tidak tertimpa', 0, db_terapkan_urutan_awal($pdoUrut));
+$pdoUrut = null;
+@unlink($dbfileUrut);
+
 // ---------------------------------------------------------------
 // 10. Excel disiplin
 // ---------------------------------------------------------------

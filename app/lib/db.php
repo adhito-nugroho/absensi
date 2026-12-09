@@ -183,6 +183,49 @@ const PEGAWAI_SESI_I_RESMI = [
 ];
 
 /**
+ * Urutan tampil pegawai yang diminta kantor: 30 PNS lebih dulu, lalu PPPK/P3K.
+ * Dipakai hanya bila belum ada urutan yang diatur (semua urutan = 0), supaya
+ * susunan manual lewat halaman Pegawai & Sesi tidak tertimpa.
+ */
+const URUTAN_PEGAWAI_AWAL = [
+    '197603282000032003', // ENDANG HANDAYANI S.P., M.Si.
+    '197903082010011005', // ANDIKA ADI SANJAYA PUTRA S.E., M.Sos.
+    '197609181996031003', // BUDY HARTONO S.Hut.
+    '198401132009031002', // RIZKY FIRMANSYAH S.Hut.
+    '197309111998031004', // SAMSU NASTAIN S.P.
+    '197007151998031007', // PURWO YULIANTO S.P.
+    '197101121998031010', // SOFYAN SUHARDIONO S.P.
+    '196911031998031008', // SUWIYONO S.P.
+    '197001071998031009', // SOIMAN SST
+    '197004031998032006', // HARTANTI S.P.
+    '197005101998031015', // GATOT BUDI SANTOSO
+    '196901251998031004', // SARPAN S.P.
+    '196902021998031006', // AKHMAD BISRI S.P.
+    '197203121998031004', // MUJIYONO S.P.
+    '196905162000031004', // DUL ROKIM S.P.
+    '198402142010011011', // ADHITO NUGROHO S.Kom.
+    '197109161998032004', // UMI CHOMSATUR ROCHMAH S.P.
+    '197203091994031004', // DWI DANANG HENDRIYANTO
+    '198108172010012018', // SRI AGUS INDARYANI S.Hut.
+    '198107112009012003', // DIAN ANGGRAENI SETYANINGRUM S.P.
+    '197406282007011007', // JUMAIDI
+    '199206032020122010', // AZIS NORMALA PUTRI A.Md.
+    '199703022025042008', // GISKA PUTRI ALISTA A.Md.
+    '199507192019031007', // IMAD AQIL RABBANI
+    '199710262022041001', // SYAMSUL MA'ARIF
+    '199803282022041001', // MUHAMMAD SAUQI AL BANA
+    '199906022022041001', // ADI MUHAMMAD NURSYAHID
+    '200005112022041002', // RIZKI PRATAMA W.P
+    '200207292022042001', // SRI NURUL KHOTIMAH
+    '200210172022042001', // MUSTIKA WAHAMALATUL GINA
+    // P3K / PPPK
+    '199503132022211001', // CEPI RETENDI SETIAWAN S.M.
+    '200207122023211001', // DEDI JUNAEDI
+    '197809302025211047', // MARIANTO (PPPK PW)
+    '199505092022212001', // MUHIMATUN NI'MAH
+];
+
+/**
  * Bobot & rupiah untuk rekap disiplin. Semua default 0 supaya aplikasi tidak
  * mengarang nilai; pengguna mengisinya di halaman Rekap Disiplin.
  */
@@ -441,7 +484,47 @@ function db_siapkan(?PDO $pdo = null): PDO
     db_isi_ijin_aturan_awal($pdo);
     db_isi_jadwal_resmi($pdo);
     db_isi_disiplin_awal($pdo);
+    db_terapkan_urutan_awal($pdo);
     return $pdo;
+}
+
+/**
+ * Isi urutan tampil awal dari URUTAN_PEGAWAI_AWAL.
+ *
+ * Hanya berjalan bila SELURUH pegawai masih urutan = 0 (belum pernah diatur),
+ * agar susunan yang sudah disimpan pengguna tidak tertimpa. Pegawai yang tidak
+ * ada di daftar ditaruh di belakang, urut nama.
+ */
+function db_terapkan_urutan_awal(PDO $pdo): int
+{
+    $terisi = (int) $pdo->query('SELECT COUNT(*) FROM pegawai WHERE urutan <> 0')->fetchColumn();
+    if ($terisi > 0) {
+        return 0;
+    }
+
+    $nama = [];
+    foreach ($pdo->query('SELECT nip, nama FROM pegawai') as $r) {
+        $nama[$r['nip']] = $r['nama'];
+    }
+
+    $urut = [];
+    foreach (URUTAN_PEGAWAI_AWAL as $nip) {
+        if (isset($nama[$nip])) {
+            $urut[] = $nip;
+            unset($nama[$nip]);
+        }
+    }
+    asort($nama);
+    foreach (array_keys($nama) as $nip) {
+        $urut[] = $nip;
+    }
+
+    $stmt = $pdo->prepare('UPDATE pegawai SET urutan = ? WHERE nip = ?');
+    $i = 0;
+    foreach ($urut as $nip) {
+        $stmt->execute([++$i, $nip]);
+    }
+    return $i;
 }
 
 /** Isi bobot/rupiah disiplin awal (semua 0, diisi pengguna). */
