@@ -2,8 +2,8 @@
 setlocal enabledelayedexpansion
 
 :: =======================================================
-:: DEPLOY KODE — Rekap Absensi CDK Bojonegoro
-:: Alur: Lokal -> GitHub (origin/main) -> Server (via SSH)
+:: DEPLOY KODE - Rekap Absensi CDK Bojonegoro
+:: Alur: Lokal -> GitHub -> Server (via SSH)
 :: =======================================================
 
 :: --- SSH ke server (Cloudflare Tunnel) ---
@@ -22,79 +22,68 @@ echo  DEPLOY ABSENSI (Lokal -^> GitHub -^> Server)
 echo  Branch : %BRANCH%
 echo  Server : %SERVER_USER%@%SERVER_IP%:%SERVER_PORT%
 echo ======================================================
-echo.
 
 if not exist ".git\" (
-    echo [ERROR] Folder ini belum menjadi repository git.
-    echo Jalankan sekali: setup-lokal.bat
+    echo [ERROR] Folder ini belum repository git. Jalankan setup-lokal.bat.
     pause
     exit /b 1
 )
 
 :: -------------------------------------------------------
-:: [1/2] Sinkronkan perubahan lokal ke GitHub
+:: [1/2] Lokal -> GitHub
 :: -------------------------------------------------------
-echo [1/2] Sinkronkan lokal ke GitHub...
 echo.
+echo [1/2] Kirim perubahan ke GitHub...
 
-git add .
+git add -A
 git diff --cached --quiet
 if errorlevel 1 (
-    echo Perubahan yang akan di-commit:
     git diff --cached --name-status
     echo.
-    set /p msg="Pesan commit (Enter = 'update aplikasi absensi'): "
+    set "msg=update aplikasi absensi"
+    set /p "msg=Pesan commit (Enter = 'update aplikasi absensi'): "
+    for /f "tokens=* delims= " %%A in ("!msg!") do set "msg=%%A"
     if "!msg!"=="" set "msg=update aplikasi absensi"
-
     git commit -m "!msg!"
-    if errorlevel 1 (
-        echo.
-        echo [ERROR] Gagal git commit.
-        pause
-        exit /b 1
-    )
+    if errorlevel 1 goto gagal
 ) else (
-    echo Tidak ada perubahan lokal baru; lanjut push ke GitHub...
+    echo Tidak ada perubahan lokal baru.
 )
 
 git push origin %BRANCH%
-if errorlevel 1 (
-    echo.
-    echo [ERROR] Gagal git push ke origin/%BRANCH%.
-    echo Cek koneksi/login GitHub, atau tarik update dulu: git pull --rebase origin %BRANCH%
-    pause
-    exit /b 1
-)
-
-echo.
+if errorlevel 1 goto gagal
 echo [OK] GitHub sinkron.
 
 :: -------------------------------------------------------
-:: [2/2] Sinkronkan GitHub ke server (1 kali SSH)
-:: Folder data/ di-ignore git dan dikecualikan dari clean
-:: sehingga database SQLite di server tidak tersentuh.
+:: [2/2] GitHub -> Server
+:: data/ di-ignore git dan dikecualikan dari clean, jadi
+:: database SQLite di server tidak tersentuh.
 :: -------------------------------------------------------
 echo.
-echo [2/2] Sinkronkan GitHub ke server...
+echo [2/2] Tarik kode di server...
 echo *(Masukkan password SSH jika diminta)*
 echo.
 
 ssh -p %SERVER_PORT% %SERVER_USER%@%SERVER_IP% ^
     "%REMOTE_GIT% config --global --add safe.directory %REMOTE_DIR:\=/% & del /F /Q %REMOTE_DIR%\.git\index.lock 2>nul & %REMOTE_GIT% -C %REMOTE_DIR% fetch origin %BRANCH% && %REMOTE_GIT% -C %REMOTE_DIR% reset --hard origin/%BRANCH% && %REMOTE_GIT% -C %REMOTE_DIR% clean -fd --exclude=data/ && %REMOTE_GIT% -C %REMOTE_DIR% log -1 --oneline"
 
-if errorlevel 1 (
-    echo.
-    echo [ERROR] Gagal menyinkronkan server.
-    echo Pastikan SSH tunnel aktif dan %REMOTE_DIR% sudah di-clone ^(setup-server.bat^).
-    pause
-    exit /b 1
-)
+if errorlevel 1 goto gagal
 
 echo.
 echo ======================================================
-echo  SELESAI — Kode lokal, GitHub, dan server sudah sinkron.
+echo  SELESAI - Lokal, GitHub, dan server sudah sinkron.
 echo  URL : %APP_URL%
 echo ======================================================
-echo  Catatan: data\*.db tidak ikut disentuh ^(gunakan deploy-db.bat untuk DB^).
+echo  Catatan: data\*.db tidak disentuh (pakai deploy-db.bat untuk DB).
 echo.
 pause
+exit /b 0
+
+:gagal
+echo.
+echo [ERROR] Deploy gagal. Baca pesan di atas.
+echo   - Push gagal : cek koneksi/login GitHub, atau git pull --rebase origin %BRANCH%
+echo   - Server gagal: pastikan SSH tunnel aktif dan %REMOTE_DIR% sudah di-clone
+echo.
+pause
+exit /b 1

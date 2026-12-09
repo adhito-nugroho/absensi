@@ -1,4 +1,6 @@
 <?php
+/** @var array<int, array<string, mixed>> $pegawai */
+$daftarPegawai = is_array($pegawai ?? null) ? $pegawai : [];
 $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
 ?>
 <div class="page-header">
@@ -241,7 +243,7 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($pegawai as $p): ?>
+          <?php foreach ($daftarPegawai as $p): ?>
             <tr>
               <td class="whitespace-nowrap">
                 <input type="hidden" name="nip[]" value="<?= e($p['nip']) ?>">
@@ -268,7 +270,7 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
               </td>
             </tr>
           <?php endforeach; ?>
-          <?php if (!$pegawai): ?>
+          <?php if (!$daftarPegawai): ?>
             <tr>
               <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400">
                 Belum ada pegawai pada periode ini.

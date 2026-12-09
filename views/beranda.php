@@ -1,6 +1,8 @@
 <?php
+/** @var array<int, string> $bulan */
+$daftarBulan = is_array($bulan ?? null) ? $bulan : [];
 $adaData = ($stat['mentah'] ?? 0) > 0;
-$bulanTerakhir = $bulan ? $bulan[count($bulan) - 1] : '';
+$bulanTerakhir = $daftarBulan ? $daftarBulan[count($daftarBulan) - 1] : '';
 $ringkasan = $ringkasan_bulan ?? [];
 $berkas = $berkas ?? [];
 $jumlahBerkas = count($berkas);
