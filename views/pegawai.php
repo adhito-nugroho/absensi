@@ -139,7 +139,7 @@ $labelSumber = [
             <td class="text-right text-xs tabular-nums text-slate-400" data-pos><?= $i + 1 ?></td>
             <td class="whitespace-nowrap">
               <div class="flex items-center gap-2.5">
-                <span class="avatar"><?= e(inisial((string) $r['nama'])) ?></span>
+                <span class="avatar" title="NIP <?= e($r['nip']) ?>"><?= e(avatar_nip((string) $r['nip'], (string) $r['nama'])) ?></span>
                 <div class="min-w-0">
                   <div class="truncate font-medium text-slate-800"><?= e($r['nama']) ?></div>
                   <?php if (trim((string) $r['unit_kerja']) !== ''): ?>

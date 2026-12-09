@@ -163,7 +163,7 @@ foreach ($baris as $r) {
               <tr class="bg-brand-50/70" data-group data-group-id="<?= e($r['nip_grup']) ?>">
                 <td colspan="<?= count($kolom) ?>" class="px-4 py-3">
                   <div class="flex items-center gap-3">
-                    <span class="avatar"><?= e(inisial((string) $r['NAMA'])) ?></span>
+                    <span class="avatar" title="NIP <?= e($r['NIP']) ?>"><?= e(avatar_nip((string) $r['NIP'], (string) $r['NAMA'])) ?></span>
                     <div class="min-w-0">
                       <div class="truncate text-sm font-semibold text-slate-800"><?= e($r['NAMA']) ?></div>
                       <div class="text-[11px] text-slate-500">

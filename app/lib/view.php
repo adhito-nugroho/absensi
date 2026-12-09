@@ -252,3 +252,13 @@ function inisial(string $nama): string
     }
     return $hasil !== '' ? $hasil : '?';
 }
+
+/** Label avatar: 4 digit terakhir NIP agar nama berinisial sama dapat dibedakan. */
+function avatar_nip(string $nip, string $nama = ''): string
+{
+    $bersih = preg_replace('/\s+/', '', trim($nip)) ?? '';
+    if ($bersih !== '') {
+        return mb_strlen($bersih) > 4 ? mb_substr($bersih, -4) : $bersih;
+    }
+    return inisial($nama);
+}

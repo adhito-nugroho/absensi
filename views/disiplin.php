@@ -256,7 +256,7 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
               title="Klik untuk lihat detail harian <?= e($b['nama']) ?>">
             <td class="whitespace-nowrap">
               <div class="flex items-center gap-2.5">
-                <span class="avatar avatar-sm"><?= e(inisial((string) $b['nama'])) ?></span>
+                <span class="avatar avatar-sm" title="NIP <?= e($b['nip']) ?>"><?= e(avatar_nip((string) $b['nip'], (string) $b['nama'])) ?></span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span class="font-medium text-slate-800"><?= e($b['nama']) ?></span>

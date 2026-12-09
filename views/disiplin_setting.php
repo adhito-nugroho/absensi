@@ -246,7 +246,7 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
               <td class="whitespace-nowrap">
                 <input type="hidden" name="nip[]" value="<?= e($p['nip']) ?>">
                 <div class="flex items-center gap-2">
-                  <span class="avatar avatar-sm"><?= e(inisial((string) $p['nama'])) ?></span>
+                  <span class="avatar avatar-sm" title="NIP <?= e($p['nip']) ?>"><?= e(avatar_nip((string) $p['nip'], (string) $p['nama'])) ?></span>
                   <span class="font-medium text-slate-700"><?= e($p['nama']) ?></span>
                 </div>
               </td>
