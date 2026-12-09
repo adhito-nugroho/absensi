@@ -368,14 +368,9 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
   </div>
 </details>
 
-<?php $urlDetail = e(url('disiplin_detail', ['bulan' => $bulan])) ?>
-
-<!-- ================================================================ -->
-<!-- Drawer detail harian (P1.4) — read-only, tanpa library tambahan  -->
-<!-- ================================================================ -->
 <div id="drawer-disiplin"
-     style="transform: translateX(110%)"
-     class="fixed inset-y-0 right-0 z-50 flex w-[95vw] max-w-[1100px] flex-col
+     style="transform: translateX(110%); animation: none;"
+     class="fixed inset-y-0 right-0 z-50 hidden w-[95vw] max-w-[1100px] flex-col
             border-l border-slate-200 bg-white shadow-float transition-transform duration-300"
      role="dialog" aria-modal="true" aria-labelledby="drawer-judul" aria-hidden="true">
 
@@ -461,11 +456,21 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
     tampilkanDrawer(false);
   };
 
+  var timerTutup = null;
+
   function tampilkanDrawer(buka) {
     var d = document.getElementById('drawer-disiplin');
     var o = document.getElementById('drawer-overlay');
+    if (timerTutup) {
+      clearTimeout(timerTutup);
+      timerTutup = null;
+    }
     if (buka) {
       o.classList.remove('hidden');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+      d.style.transform = 'translateX(110%)';
+      void d.offsetWidth;
       d.style.transform = 'translateX(0)';
       d.setAttribute('aria-hidden', 'false');
       document.getElementById('drawer-isi').scrollTop = 0;
@@ -474,6 +479,12 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
       d.style.transform = 'translateX(110%)';
       d.setAttribute('aria-hidden', 'true');
       o.classList.add('hidden');
+      timerTutup = setTimeout(function () {
+        if (d.getAttribute('aria-hidden') === 'true') {
+          d.classList.add('hidden');
+          d.classList.remove('flex');
+        }
+      }, 320);
       if (fokusSebelumnya) {
         fokusSebelumnya.focus();
         fokusSebelumnya = null;

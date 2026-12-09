@@ -623,7 +623,7 @@
     }
 }
 
-.content > * {
+.content > :not([role="dialog"]):not(#drawer-overlay) {
     animation: content-in 0.32s ease-out both;
 }
 
