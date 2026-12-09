@@ -25,10 +25,9 @@ $meta = [
 <div class="page-header">
   <div>
     <div class="page-eyebrow">Pengaturan</div>
-    <h1 class="page-title">Konfigurasi</h1>
+    <h1 class="page-title">Parameter Hitung</h1>
     <p class="page-description">
-      Parameter perhitungan yang disimpan di database, bukan di kode. Setiap
-      perubahan langsung menghitung ulang seluruh data.
+      Parameter perhitungan absensi di database yang otomatis menghitung ulang seluruh data saat disimpan.
     </p>
   </div>
 </div>

@@ -24,8 +24,7 @@ $labelSumber = [
     <div class="page-eyebrow">Pengaturan</div>
     <h1 class="page-title">Pegawai &amp; Sesi</h1>
     <p class="page-description">
-      Urutan di halaman ini menentukan urutan tampil di Rekap dan Rekap Disiplin.
-      Sesi menentukan jam pembanding keterlambatan.
+      Pengaturan urutan tampil pegawai dan penentuan sesi kerja sebagai pembanding keterlambatan di Rekap serta Rekap Disiplin.
     </p>
   </div>
 </div>

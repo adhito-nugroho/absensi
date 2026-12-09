@@ -85,7 +85,7 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
       Semua nilai rupiah masih <b>0</b>, sehingga kolom Rp belum bermakna.
       <a href="<?= e(url('disiplin_setting', ['bulan' => $bulan])) ?>"
          class="font-semibold underline underline-offset-2">Isi bobot &amp; rupiah</a>
-      di halaman Pengaturan Disiplin.
+      di halaman Bobot &amp; Rupiah.
     </div>
   </div>
 <?php endif; ?>
@@ -353,7 +353,7 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
         ['Ijin bukan pelanggaran apel', 'Baris dengan kode ijin tidak dihitung tidak apel/upacara/senam.'],
         ['Telat < 90 menit', 'Menitnya diakumulasi sebulan. Kolom pengali pada Excel berisi jumlah hari.'],
         ['Tidak masuk tanpa keterangan', 'Selalu 0 karena hari kosong total dihitung sebagai 2 kali lupa absen.'],
-        ['Perilaku berakhlak', 'Diisi manual per pegawai di halaman Pengaturan Disiplin.'],
+        ['Perilaku berakhlak', 'Diisi manual per pegawai di halaman Bobot & Rupiah.'],
     ] as [$judul, $ket]): ?>
       <div class="flex gap-2">
         <span class="rule-dot"></span>

@@ -72,8 +72,7 @@ $bagian = [
     <div class="page-eyebrow">Kontrol kualitas</div>
     <h1 class="page-title">Validasi Data</h1>
     <p class="page-description">
-      Perbandingan hasil hitung ulang terhadap kolom sumber. Selisih tidak
-      disembunyikan: semuanya dikelompokkan menurut penyebabnya.
+      Perbandingan hasil hitung ulang terhadap kolom sumber yang mengelompokkan seluruh selisih menurut penyebabnya.
     </p>
   </div>
 

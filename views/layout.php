@@ -17,10 +17,10 @@ $menu = [
         'judul' => 'Pengaturan',
         'item' => [
             'jadwal' => ['label' => 'Jadwal Sesi', 'rute' => 'jadwal', 'ikon' => 'jadwal'],
-            'pegawai' => ['label' => 'Pegawai', 'rute' => 'pegawai', 'ikon' => 'pegawai'],
+            'pegawai' => ['label' => 'Pegawai & Sesi', 'rute' => 'pegawai', 'ikon' => 'pegawai'],
             'ijin' => ['label' => 'Aturan Ijin', 'rute' => 'ijin', 'ikon' => 'ijin'],
-            'disiplin_setting' => ['label' => 'Pengaturan Disiplin', 'rute' => 'disiplin_setting', 'ikon' => 'disiplin'],
-            'konfigurasi' => ['label' => 'Konfigurasi', 'rute' => 'konfigurasi', 'ikon' => 'konfigurasi'],
+            'disiplin_setting' => ['label' => 'Bobot & Rupiah', 'rute' => 'disiplin_setting', 'ikon' => 'disiplin'],
+            'konfigurasi' => ['label' => 'Parameter Hitung', 'rute' => 'konfigurasi', 'ikon' => 'konfigurasi'],
         ],
     ],
 ];

@@ -15,8 +15,7 @@ foreach ($pembanding as $p) {
     <div class="page-eyebrow">Pengaturan</div>
     <h1 class="page-title">Jadwal Sesi</h1>
     <p class="page-description">
-      Jam pada tabel ini yang dipakai menghitung keterlambatan dan pulang cepat.
-      Nilai dari label workcode hanya menjadi pembanding. Sabtu dan Minggu tidak punya jadwal.
+      Pengaturan jam masuk dan jam pulang tiap sesi hari kerja yang dipakai menghitung keterlambatan serta pulang cepat.
     </p>
   </div>
 </div>

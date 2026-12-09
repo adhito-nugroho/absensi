@@ -11,8 +11,7 @@ $daftarSyarat = [
     <div class="page-eyebrow">Pengaturan</div>
     <h1 class="page-title">Aturan Durasi Ijin</h1>
     <p class="page-description">
-      Durasi untuk baris dengan ijin disetujui, dipetakan per kode ijin. Nilai ini
-      berasal dari konfirmasi kantor, bukan tebakan dari data.
+      Pemetaan durasi kerja per kode ijin yang disetujui sesuai ketentuan kantor.
     </p>
   </div>
 </div>

@@ -4,10 +4,9 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
 <div class="page-header">
   <div>
     <div class="page-eyebrow">Pengaturan</div>
-    <h1 class="page-title">Pengaturan Disiplin</h1>
+    <h1 class="page-title">Bobot &amp; Rupiah</h1>
     <p class="page-description">
-      Tanggal upacara, bobot &amp; rupiah potongan, dan isian perilaku berakhlak per pegawai.
-      Perubahan di sini langsung memengaruhi angka di halaman Rekap Disiplin.
+      Pengaturan tanggal upacara, bobot serta nominal rupiah potongan, dan nilai perilaku berakhlak untuk Rekap Disiplin.
     </p>
   </div>
   <a href="<?= e(url('disiplin', ['bulan' => $bulan])) ?>" class="btn btn-secondary">

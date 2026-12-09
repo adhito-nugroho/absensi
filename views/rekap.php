@@ -50,8 +50,7 @@ foreach ($baris as $r) {
     <div class="page-eyebrow">Laporan</div>
     <h1 class="page-title">Rekap Bulanan</h1>
     <p class="page-description">
-      Rincian absensi per pegawai per tanggal. Urutan baris mengikuti pengaturan
-      di halaman Pegawai, bukan alfabetis.
+      Rincian absensi per pegawai per tanggal dengan urutan baris mengikuti pengaturan di halaman Pegawai &amp; Sesi.
     </p>
   </div>
 

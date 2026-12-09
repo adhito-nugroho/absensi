@@ -14,8 +14,7 @@ $jumlahBerkas = count($berkas);
         Kelola absensi bulanan tanpa hitung manual.
       </h1>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-        Unggah CSV laporan absen harian, lalu aplikasi menghitung ulang jam kerja,
-        keterlambatan, dan rekap disiplin secara otomatis. Berkas sumber tetap utuh.
+        Unggah CSV laporan absen harian untuk menghitung ulang jam kerja, keterlambatan, dan rekap disiplin secara otomatis tanpa mengubah berkas sumber.
       </p>
       <div class="mt-5 flex flex-wrap gap-2">
         <a href="#unggah" class="btn btn-primary">

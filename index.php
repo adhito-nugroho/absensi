@@ -173,7 +173,7 @@ function route_rekap(PDO $pdo): void
     $baris = $bulan !== '' ? ambil_rekap($pdo, $bulan) : [];
 
     view('rekap', [
-        'judul' => 'Rekap',
+        'judul' => 'Rekap Bulanan',
         'aktif' => 'rekap',
         'bulan' => $bulan,
         'bulan_tersedia' => $bulanTersedia,
@@ -230,7 +230,7 @@ function route_validasi(PDO $pdo): void
     }
 
     view('validasi', [
-        'judul' => 'Validasi',
+        'judul' => 'Validasi Data',
         'aktif' => 'validasi',
         'laporan' => $lap,
         'bulan' => $bulan,
@@ -282,7 +282,7 @@ function route_jadwal(PDO $pdo): void
     }
 
     view('jadwal', [
-        'judul' => 'Jadwal',
+        'judul' => 'Jadwal Sesi',
         'aktif' => 'jadwal',
         'baris' => $pdo->query(
             'SELECT sesi, grup_hari, jam_mulai, jam_selesai, dikonfirmasi FROM sesi_jadwal '
@@ -349,7 +349,7 @@ function route_pegawai(PDO $pdo): void
     }
 
     view('pegawai', [
-        'judul' => 'Pegawai',
+        'judul' => 'Pegawai & Sesi',
         'aktif' => 'pegawai',
         'baris' => $pdo->query(
             'SELECT p.nip, p.nama, p.unit_kerja, p.urutan, ps.sesi, ps.sumber, ps.dikonfirmasi '
@@ -619,7 +619,7 @@ function route_disiplin_setting(PDO $pdo): void
     $pegawai->execute([$bulan]);
 
     view('disiplin_setting', [
-        'judul' => 'Pengaturan Disiplin',
+        'judul' => 'Bobot & Rupiah',
         'aktif' => 'disiplin_setting',
         'bulan' => $bulan,
         'bulan_tersedia' => $bulanTersedia,
@@ -685,7 +685,7 @@ function route_konfigurasi(PDO $pdo): void
     }
 
     view('konfigurasi', [
-        'judul' => 'Konfigurasi',
+        'judul' => 'Parameter Hitung',
         'aktif' => 'konfigurasi',
         'baris' => $pdo->query('SELECT kunci, nilai, keterangan FROM config ORDER BY kunci')
             ->fetchAll(),
