@@ -15,7 +15,8 @@
  *  - Apel setiap Senin; terlambat/tidak hadir pada Senin = tidak apel.
  *  - Senam setiap Rabu; idem.
  *  - Upacara pada tanggal yang diatur sendiri (tidak tentu tiap bulan).
- *  - Baris yang punya kode ijin TIDAK dihitung pelanggaran apel/upacara/senam.
+ *  - Baris berijin DL, LA (lupa absen dengan keterangan), atau cuti dianggap
+ *    tetap ikut apel/senam; lihat bebas_apel().
  *  - Lupa absen: hari kerja, tanpa kode ijin, absen tidak lengkap.
  *  - Cuti di luar cuti tahunan: CS, CM, CT.
  */
@@ -25,6 +26,24 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 
 const KODE_CUTI = ['CS', 'CM', 'CT'];
+
+/**
+ * Baris dianggap tetap ikut apel/senam (tidak dihitung pelanggaran) bila:
+ *  - berijin DL (DLLK, DLLK-S, DLDK-S, DLDK-P), dengan atau tanpa approve;
+ *  - berijin LA (lupa absen dengan surat keterangan);
+ *  - cuti (CS/CM/CT), termasuk yang berstatus Not-Approve seperti CM;
+ *  - kode ijin lain yang disetujui.
+ */
+function bebas_apel(string $kode, string $approve): bool
+{
+    if ($kode === '') {
+        return false;
+    }
+    if (str_starts_with($kode, 'DL') || $kode === 'LA' || in_array($kode, KODE_CUTI, true)) {
+        return true;
+    }
+    return $approve === STATUS_APPROVE;
+}
 
 /** Nama hari Indonesia dari tanggal ISO. */
 function nama_hari(string $tgl): string
@@ -232,6 +251,7 @@ function disiplin_hitung(PDO $pdo, string $bulan): array
         $keluar = bersih($r['waktu_keluar']);
         $kode = kode_ijin($r['ijin']);
         $adaIjin = $kode !== '' && $r['ijin_approve'] === 'Approve';
+        $bebasApel = bebas_apel($kode, (string) $r['ijin_approve']);
         $telat = (int) $r['menit_terlambat'];
         $pulangCepat = $r['durasi_pulang_cepat'] === null ? 0 : (int) $r['durasi_pulang_cepat'];
 
@@ -261,7 +281,7 @@ function disiplin_hitung(PDO $pdo, string $bulan): array
         if ($ikutUpacara || $ikutApel || $ikutSenam) {
             // Satu hari dihitung sekali, upacara diprioritaskan.
             $label = $ikutUpacara ? 'Upacara' : ($ikutApel ? 'Apel' : 'Senam');
-            $melanggar = !$adaIjin && ($telat > 0 || $masuk === '');
+            $melanggar = !$bebasApel && ($telat > 0 || $masuk === '');
             if ($melanggar) {
                 $k['tidak_apel']++;
                 $k['rincian_apel'][] = ['tgl' => $r['tgl'], 'jenis' => $label,
@@ -362,6 +382,7 @@ function disiplin_kategori_harian(array $r, array $upacara): array
     $keluar = bersih($r['keluar'] ?? '');
     $kode = kode_ijin($r['ijin'] ?? '');
     $adaIjin = $kode !== '' && ($r['ijin_approve'] ?? '') === 'Approve';
+    $bebasApel = bebas_apel($kode, (string) ($r['ijin_approve'] ?? ''));
     $telat = (int) ($r['menit_terlambat'] ?? 0);
     $pulangCepat = ($r['durasi_pulang_cepat'] ?? null) === null
         ? 0 : (int) $r['durasi_pulang_cepat'];
@@ -376,7 +397,7 @@ function disiplin_kategori_harian(array $r, array $upacara): array
     $ikutApel = $hari === 'Senin';
     $ikutSenam = $hari === 'Rabu';
     if ($ikutUpacara || $ikutApel || $ikutSenam) {
-        $melanggar = !$adaIjin && ($telat > 0 || $masuk === '');
+        $melanggar = !$bebasApel && ($telat > 0 || $masuk === '');
         if ($melanggar) {
             $k['tidak_apel'] = 1;
         }

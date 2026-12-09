@@ -5,7 +5,7 @@
     "total": {
         "tidak_masuk": 0,
         "lupa_absen": 38,
-        "tidak_apel": 21,
+        "tidak_apel": 18,
         "hari_ge90": 0,
         "menit_kurang90": 464,
         "hari_cuti": 8
@@ -305,7 +305,7 @@
             "jenis": "PPPK",
             "tidak_masuk": 0,
             "lupa_absen": 0,
-            "tidak_apel": 3,
+            "tidak_apel": 0,
             "hari_ge90": 0,
             "hari_kurang90": 0,
             "menit_kurang90": 0,
@@ -420,5 +420,5 @@
             "hari_cuti": 0
         }
     ],
-    "sha256": "d30af3b288b70134ce9a8471645e46f93ac4ca4f317a20f1e04fb549f3125ca7"
+    "sha256": "84dd34106a9d21eb0a434db3e01c218138854bc3a0abe5c6454b56fee4ea1dde"
 }

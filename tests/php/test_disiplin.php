@@ -105,7 +105,7 @@ cek_sama('disiplin: 34 pegawai', 34, count($baris));
 cek_sama('disiplin: total lupa absen = 38', 38, $total['lupa_absen']);
 cek_sama('disiplin: tidak masuk selalu 0 (semua jadi lupa absen)', 0,
     $total['tidak_masuk']);
-cek_sama('disiplin: total tidak apel = 21', 21, $total['tidak_apel']);
+cek_sama('disiplin: total tidak apel = 18', 18, $total['tidak_apel']);
 cek_sama('disiplin: total menit < 90 = 464', 464, $total['menit_kurang90']);
 cek_sama('disiplin: total hari cuti = 8 (akhir pekan tidak dihitung)', 8,
     $total['hari_cuti']);
@@ -144,8 +144,46 @@ $tanpaIjinApel = 0;
 foreach ($baris as $b) {
     $tanpaIjinApel += $b['tidak_apel'];
 }
-cek('disiplin: apel tidak menghitung baris berijin', $tanpaIjinApel === 21,
+cek('disiplin: apel tidak menghitung baris berijin', $tanpaIjinApel === 18,
     "dapat $tanpaIjinApel");
+
+// Aturan bebas apel/senam (tanpa database).
+cek('bebas_apel: DL dianggap ikut walau tanpa approve',
+    bebas_apel('DLLK', '') === true);
+cek('bebas_apel: DLDK setengah hari dianggap ikut',
+    bebas_apel('DLDK-S', 'Not-Approve') === true);
+cek('bebas_apel: LA (lupa absen dengan keterangan) dianggap ikut',
+    bebas_apel('LA', 'Approve') === true);
+cek('bebas_apel: cuti CM yang Not-Approve tetap dianggap ikut',
+    bebas_apel('CM', 'Not-Approve') === true);
+cek('bebas_apel: cuti CS dianggap ikut', bebas_apel('CS', 'Approve') === true);
+cek('bebas_apel: ijin lain hanya bila disetujui',
+    bebas_apel('KTL', 'Approve') === true && bebas_apel('KTL', 'Not-Approve') === false);
+cek('bebas_apel: tanpa kode tidak bebas', bebas_apel('', 'Approve') === false);
+
+// Hari upacara memakai jam masuk dari workcode upacara (mis. 06:00), bukan
+// jam sesi biasa, sehingga datang setelah jam itu dianggap tidak ikut upacara.
+$upacaraUji = ['2026-11-30'];
+$kKategori = disiplin_kategori_harian([
+    'tgl' => '2026-11-30', 'hari' => 'Senin', 'masuk' => '06:51', 'keluar' => '17:55',
+    'ijin' => '', 'ijin_approve' => '', 'menit_terlambat' => 51,
+    'durasi_pulang_cepat' => null,
+], $upacaraUji);
+cek_sama('upacara: masuk 06:51 (lewat jam 06:00) = tidak ikut upacara', 1,
+    $kKategori['tidak_apel']);
+$kKategori = disiplin_kategori_harian([
+    'tgl' => '2026-11-30', 'hari' => 'Senin', 'masuk' => '05:59', 'keluar' => '17:55',
+    'ijin' => '', 'ijin_approve' => '', 'menit_terlambat' => 0,
+    'durasi_pulang_cepat' => null,
+], $upacaraUji);
+cek_sama('upacara: masuk sebelum 06:00 = ikut upacara', 0,
+    $kKategori['tidak_apel']);
+$kKategori = disiplin_kategori_harian([
+    'tgl' => '2026-11-30', 'hari' => 'Senin', 'masuk' => '06:51', 'keluar' => '17:55',
+    'ijin' => 'DLLK - dinas', 'ijin_approve' => 'Approve', 'menit_terlambat' => 51,
+    'durasi_pulang_cepat' => null,
+], $upacaraUji);
+cek_sama('upacara: DL tetap ikut walau lewat jam', 0, $kKategori['tidak_apel']);
 
 // ---------------------------------------------------------------
 // 4. Upacara menambah hari apel
