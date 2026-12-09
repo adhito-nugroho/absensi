@@ -196,10 +196,6 @@ function route_validasi(PDO $pdo): void
 {
     $bulan = bersih($_GET['bulan'] ?? '');
     $hitung = (int) $pdo->query('SELECT COUNT(*) FROM absensi_hitung')->fetchColumn();
-    if ($hitung === 0) {
-        flash('galat', 'Belum ada data. Unggah CSV terlebih dahulu.');
-        redirect('beranda');
-    }
 
     $lap = validasi($pdo, $bulan !== '' ? $bulan : null);
     $bulanTersedia = $pdo->query(

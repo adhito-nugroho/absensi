@@ -145,7 +145,23 @@ $bagian = [
   </div>
 </div>
 
-<?php if ($total_diluar === 0): ?>
+<?php if ((int) $laporan['jumlah_baris'] === 0): ?>
+  <div class="alert alert-info mt-4">
+    <?= ikon('info', 'h-5 w-5 shrink-0') ?>
+    <div class="flex flex-1 flex-wrap items-center justify-between gap-2">
+      <div>
+        <b>Belum ada baris yang dapat divalidasi<?= $bulan !== '' ? ' untuk periode ' . e(label_bulan($bulan)) : '' ?>.</b>
+        Unggah berkas CSV di Beranda atau pilih semua bulan.
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <?php if ($bulan !== ''): ?>
+          <a href="<?= e(url('validasi')) ?>" class="btn btn-secondary btn-sm">Semua bulan</a>
+        <?php endif; ?>
+        <a href="<?= e(url('beranda')) ?>" class="btn btn-primary btn-sm">Buka Beranda</a>
+      </div>
+    </div>
+  </div>
+<?php elseif ($total_diluar === 0): ?>
   <div class="alert alert-success mt-4">
     <?= ikon('check-circle', 'h-5 w-5 shrink-0') ?>
     <div>
@@ -171,9 +187,14 @@ $bagian = [
         Kecocokan dihitung dari baris yang benar-benar bisa dibandingkan.
       </p>
     </div>
-    <a href="<?= e(url('rekap', $bulan !== '' ? ['bulan' => $bulan] : [])) ?>" class="btn btn-secondary btn-sm">
-      <?= ikon('rekap', 'h-3.5 w-3.5') ?> Buka rekap
-    </a>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="<?= e(url('disiplin', $bulan !== '' ? ['bulan' => $bulan] : [])) ?>" class="btn btn-secondary btn-sm">
+        <?= ikon('disiplin', 'h-3.5 w-3.5') ?> Buka rekap disiplin
+      </a>
+      <a href="<?= e(url('rekap', $bulan !== '' ? ['bulan' => $bulan] : [])) ?>" class="btn btn-secondary btn-sm">
+        <?= ikon('rekap', 'h-3.5 w-3.5') ?> Buka rekap
+      </a>
+    </div>
   </div>
   <div class="table-wrap">
     <table class="data-table">
@@ -293,7 +314,7 @@ $bagian = [
   </div>
 <?php endforeach; ?>
 
-<?php if (!$adaBagian): ?>
+<?php if (!$adaBagian && (int) $laporan['jumlah_baris'] > 0): ?>
   <div class="card mt-5">
     <div class="card-body">
       <div class="empty-state border-0 bg-transparent">

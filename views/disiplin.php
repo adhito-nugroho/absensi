@@ -261,7 +261,13 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
                   <div class="flex items-center gap-1.5">
                     <span class="font-medium text-slate-800"><?= e($b['nama']) ?></span>
                     <?php if ($bersih): ?>
-                      <span class="badge badge-green"><?= ikon('check', 'h-3 w-3') ?> bersih</span>
+                      <a href="<?= e(url('validasi', ['bulan' => $bulan])) ?>"
+                         onclick="event.stopPropagation()"
+                         onkeydown="event.stopPropagation()"
+                         class="badge badge-green hover:bg-emerald-100 hover:underline"
+                         title="Buka Validasi Data periode <?= e(label_bulan((string) $bulan)) ?>">
+                        <?= ikon('check', 'h-3 w-3') ?> bersih
+                      </a>
                     <?php endif; ?>
                   </div>
                   <div class="mono text-slate-400"><?= e($b['nip']) ?></div>
