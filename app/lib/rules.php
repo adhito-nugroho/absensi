@@ -363,3 +363,25 @@ function teks_keterangan(array $aturanIjin, string $kode): string
     $ket = $data !== null ? bersih($data['keterangan'] ?? '') : '';
     return $ket !== '' ? $ket : $kode;
 }
+
+/**
+ * Teks ijin lengkap untuk tampilan: kode di depan dipetakan memakai
+ * keterangan aturan ijin (mis. 'KTL - ...' -> 'DL - ...').
+ */
+function teks_ijin_tampil(array $aturanIjin, $ijin): string
+{
+    $teks = bersih($ijin);
+    if ($teks === '') {
+        return '';
+    }
+    $kode = kode_ijin($teks);
+    if ($kode === '') {
+        return $teks;
+    }
+    $ket = teks_keterangan($aturanIjin, $kode);
+    if ($ket === $kode) {
+        return $teks;
+    }
+    $bagian = explode(' - ', $teks, 2);
+    return isset($bagian[1]) ? $ket . ' - ' . bersih($bagian[1]) : $ket;
+}

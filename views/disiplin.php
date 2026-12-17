@@ -558,8 +558,9 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
     baris.forEach(function (r) {
       var k = r.kategori || {};
       var kelas = r.akhir_pekan ? 'text-slate-400' : '';
-      var ijin = r.ijin
-        ? '<span class="badge badge-slate">' + esc(r.ijin) + '</span>'
+      var ijinTeks = r.ijin_tampil || r.ijin;
+      var ijin = ijinTeks
+        ? '<span class="badge badge-slate" title="' + esc(r.ijin) + '">' + esc(ijinTeks) + '</span>'
         : '<span class="text-slate-300">&mdash;</span>';
       var rincianTelat = 'telat ' + (parseInt(r.menit_terlambat, 10) || 0)
         + ' mnt + pulang cepat ' + (parseInt(r.durasi_pulang_cepat, 10) || 0) + ' mnt';

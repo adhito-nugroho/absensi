@@ -432,6 +432,9 @@ Bila jam kosong, sel diisi kode singkat (mis. `DL`), bukan dibiarkan kosong.
 | `LA` (upload surat keterangan) | `LA(Suket)` |
 | `CS`, `CM` | sesuai kode |
 
+Pemetaan kode ini juga dipakai untuk awalan teks kolom **IJIN** di rekap
+(web & Excel) serta detail harian Disiplin, mis. `KTL - ...` menjadi `DL - ...`.
+
 Hari kerja tanpa ijin yang jam masuk **atau** jam pulangnya kosong (salah
 satu atau kedua-duanya) diisi `LA` (akhir pekan tetap kosong). Bila pegawai
 mengunggah surat keterangan (kode ijin `LA`), sel kosong diisi `LA(Suket)`.

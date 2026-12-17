@@ -139,6 +139,18 @@ cek('disiplin: rincian lupa absen mencatat jumlah kali', (function () use ($per)
     return false;
 })());
 
+// Detail harian: kode ijin tampil mengikuti keterangan aturan (KTL -> DL).
+$detailKtl = [];
+foreach (disiplin_detail_harian($pdo, '196902021998031006', $bulan) as $r) {
+    if (str_starts_with(trim((string) $r['ijin']), 'KTL')) {
+        $detailKtl[] = $r;
+    }
+}
+cek('detail: ada baris KTL', count($detailKtl) > 0);
+cek_sama('detail: KTL tampil sebagai DL', 'DL - Diskusi kelompok di KTH Wana Menjuluk Lestari Ds. Sedayulawas Kec. Brondong Kab. Lamongan',
+    $detailKtl[0]['ijin_tampil'] ?? '');
+cek('detail: teks KTL asli tetap tersimpan', str_starts_with((string) ($detailKtl[0]['ijin'] ?? ''), 'KTL-'));
+
 // Kode ijin tidak dihitung pelanggaran apel
 $tanpaIjinApel = 0;
 foreach ($baris as $b) {

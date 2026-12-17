@@ -432,6 +432,7 @@ function disiplin_kategori_harian(array $r, array $upacara): array
 function disiplin_detail_harian(PDO $pdo, string $nip, string $bulan): array
 {
     $upacara = array_keys(upacara_muat($pdo, $bulan));
+    $aturanIjin = db_muat_aturan_ijin($pdo);
     $sql = "SELECT
                 m.tgl, m.hari,
                 m.waktu_masuk  AS masuk,
@@ -454,6 +455,7 @@ function disiplin_detail_harian(PDO $pdo, string $nip, string $bulan): array
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $r['kategori'] = disiplin_kategori_harian($r, $upacara);
         $r['akhir_pekan'] = akhir_pekan(bersih($r['hari']));
+        $r['ijin_tampil'] = teks_ijin_tampil($aturanIjin, $r['ijin']);
         $hasil[] = $r;
     }
     return $hasil;
