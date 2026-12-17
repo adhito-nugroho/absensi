@@ -16,7 +16,8 @@ $jumlahBerkas = count($berkas);
         Kelola absensi bulanan tanpa hitung manual.
       </h1>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-        Unggah CSV laporan absen harian untuk menghitung ulang jam kerja, keterlambatan, dan rekap disiplin secara otomatis tanpa mengubah berkas sumber.
+        Unggah CSV laporan absen harian untuk menghitung ulang jam kerja, keterlambatan, dan rekap disiplin secara
+        otomatis tanpa mengubah berkas sumber.
       </p>
       <div class="mt-5 flex flex-wrap gap-2">
         <a href="#unggah" class="btn btn-primary">
@@ -83,7 +84,8 @@ $jumlahBerkas = count($berkas);
       </div>
       <div class="stat-icon stat-icon-emerald"><?= ikon('rekap', 'h-5 w-5') ?></div>
     </div>
-    <div class="stat-hint">Dari <?= number_format((int) ($stat['mentah'] ?? 0), 0, ',', '.') ?> baris mentah yang diimpor.</div>
+    <div class="stat-hint">Dari <?= number_format((int) ($stat['mentah'] ?? 0), 0, ',', '.') ?> baris mentah yang
+      diimpor.</div>
   </div>
 
   <div class="stat-card">
@@ -122,18 +124,18 @@ $jumlahBerkas = count($berkas);
   </div>
   <div class="card-body">
     <form method="post" action="<?= e(url('unggah')) ?>" enctype="multipart/form-data"
-          class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+      class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
       <div>
         <label for="csv" class="label">Berkas CSV</label>
         <label data-dropzone for="csv" class="upload-zone">
           <?= ikon('upload', 'h-8 w-8 text-brand-600') ?>
-          <span class="text-sm font-semibold text-slate-700"
-                data-file-label data-placeholder="Klik atau seret berkas .csv ke sini">
+          <span class="text-sm font-semibold text-slate-700" data-file-label
+            data-placeholder="Klik atau seret berkas .csv ke sini">
             Klik atau seret berkas .csv ke sini
           </span>
           <span class="text-xs text-slate-500">Berkas sumber disalin, lalu dibaca saja.</span>
           <input id="csv" type="file" name="csv" accept=".csv" required class="sr-only"
-                 data-file-input="[data-file-label]">
+            data-file-input="[data-file-label]">
         </label>
       </div>
       <div class="flex flex-col gap-2">
@@ -230,8 +232,8 @@ $jumlahBerkas = count($berkas);
               <?= ikon('file', 'h-4 w-4') ?>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="truncate text-sm font-medium text-slate-700"
-                   title="<?= e($b['berkas']) ?>"><?= e($b['berkas']) ?></div>
+              <div class="truncate text-sm font-medium text-slate-700" title="<?= e($b['berkas']) ?>"><?= e($b['berkas']) ?>
+              </div>
               <div class="text-[11px] text-slate-400">
                 <?= number_format((int) $b['baris'], 0, ',', '.') ?> baris
                 <?php if (!empty($b['terakhir'])): ?>

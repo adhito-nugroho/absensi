@@ -428,8 +428,14 @@ Bila jam kosong, sel diisi kode singkat (mis. `DL`), bukan dibiarkan kosong.
 | Kode | Teks di sel |
 | --- | --- |
 | `DLLK`, `DLLK-S`, `DLDK-S`, `DLDK-P` | `DL` |
-| `KTL`, `KTL-S` | `KTL` |
-| `LA`, `CS`, `CM` | sesuai kode |
+| `KTL`, `KTL-S` | `DL` |
+| `LA` (upload surat keterangan) | `LA(Suket)` |
+| `CS`, `CM` | sesuai kode |
+
+Hari kerja tanpa ijin yang jam masuk **dan** jam pulangnya kosong dua-duanya
+diisi `LA` (akhir pekan tetap kosong). Bila hanya salah satu jam yang kosong
+dan pegawai mengunggah surat keterangan (kode ijin `LA`), sel kosong diisi
+`LA(Suket)`.
 
 Bisa diubah di halaman **Aturan Ijin** (kolom *Keterangan*). Berlaku sama di
 web dan Excel. Ini murni tampilan, tidak memengaruhi hitungan.

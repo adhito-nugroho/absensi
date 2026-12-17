@@ -549,7 +549,7 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
       + '<th class="pb-2 pr-2 text-center">Status ijin</th>'
       + '<th class="pb-2 pr-2 text-center">Tdk masuk</th>'
       + '<th class="pb-2 pr-2 text-center">Lupa</th>'
-      + '<th class="pb-2 pr-2 text-center">Apel</th>'
+      + '<th class="pb-2 pr-2 text-center">Apel/Upacara/Senam</th>'
       + '<th class="pb-2 pr-2 text-center">&ge;90</th>'
       + '<th class="pb-2 pr-2 text-center">&lt;90</th>'
       + '<th class="pb-2 text-center">Cuti</th>'
@@ -563,6 +563,10 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
         : '<span class="text-slate-300">&mdash;</span>';
       var rincianTelat = 'telat ' + (parseInt(r.menit_terlambat, 10) || 0)
         + ' mnt + pulang cepat ' + (parseInt(r.durasi_pulang_cepat, 10) || 0) + ' mnt';
+      var apelJudul = k.jenis_apel
+        ? (k.jenis_apel + ' — ' + r.hari + ' ' + String(r.tgl || '').slice(5)
+            + ', masuk ' + (r.masuk ? r.masuk : 'kosong'))
+        : '';
 
       html += '<tr class="border-b border-slate-100 ' + kelas + '">'
         + '<td class="py-1.5 pr-2 whitespace-nowrap tabular-nums">'

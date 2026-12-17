@@ -161,9 +161,9 @@ const IJIN_ATURAN_AWAL = [
     ['DLLK-S', 'Dinas Luar Luar Kota setengah hari (tidak absen pulang)', 0, 'selalu', 1, 'Konfirmasi pengguna: DLLK-S setengah hari, durasi 00:00.', 'DL'],
     ['DLDK-S', 'Dinas Luar Dalam Kota setengah hari', 510, 'selalu', 1, 'Konfirmasi pengguna: DLDK-S penuh 08:30 walau namanya setengah hari.', 'DL'],
     ['DLDK-P', 'Dinas Luar Dalam Kota penuh hari', 510, 'selalu', 1, 'Konfirmasi pengguna: DLDK-P penuh hari. Data: 15/15 baris 08:30.', 'DL'],
-    ['KTL', 'Kehadiran Tugas Lapangan (tidak absen datang/pulang)', 0, 'selalu', 1, 'Konfirmasi pengguna: KTL durasi 00:00.', 'KTL'],
-    ['KTL-S', 'Kehadiran Tugas Lapangan setengah hari', 510, 'ada_timestamp', 1, 'Konfirmasi pengguna: KTL-S 08:30 bila ada absen.', 'KTL'],
-    ['LA', 'Lupa Absen dengan surat keterangan', 510, 'selalu', 1, 'Konfirmasi pengguna: LA (dengan surat) 08:30.', 'LA'],
+    ['KTL', 'Kehadiran Tugas Lapangan (tidak absen datang/pulang)', 0, 'selalu', 1, 'Konfirmasi pengguna: KTL durasi 00:00.', 'DL'],
+    ['KTL-S', 'Kehadiran Tugas Lapangan setengah hari', 510, 'ada_timestamp', 1, 'Konfirmasi pengguna: KTL-S 08:30 bila ada absen.', 'DL'],
+    ['LA', 'Lupa Absen dengan surat keterangan', 510, 'selalu', 1, 'Konfirmasi pengguna: LA (dengan surat) 08:30.', 'LA(Suket)'],
     ['CS', 'Cuti Sakit', 450, 'selalu', 1, 'Konfirmasi pengguna: CS cuti sakit, 07:30 dari sumber.', 'CS'],
     ['CM', 'Cuti Bersalin', 0, 'selalu', 0, 'Status di data: Not-Approve. Keterangan tampilan saja.', 'CM'],
 ];
@@ -326,6 +326,15 @@ function db_isi_ijin_aturan_awal(PDO $pdo): void
             $upd->execute([$b[6], $b[0]]);
         }
     }
+    // Ganti keterangan bawaan lama pada database yang sudah ada.
+    $pdo->exec(
+        "UPDATE ijin_aturan_durasi SET keterangan = 'DL' "
+        . "WHERE kode IN ('KTL', 'KTL-S') AND keterangan = 'KTL'"
+    );
+    $pdo->exec(
+        "UPDATE ijin_aturan_durasi SET keterangan = 'LA(Suket)' "
+        . "WHERE kode = 'LA' AND keterangan = 'LA'"
+    );
 }
 
 function db_isi_jadwal_resmi(PDO $pdo, bool $timpa = false): int

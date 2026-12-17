@@ -360,7 +360,7 @@ function disiplin_simpan_berakhlak(
  * drawer detail agar angka per hari bisa dibandingkan dengan angka bulanan.
  * Tidak mengubah data dan tidak dipakai oleh perhitungan bulanan.
  *
- * @return array<string, int>
+ * @return array<string, int|string>
  */
 function disiplin_kategori_harian(array $r, array $upacara): array
 {
@@ -368,6 +368,7 @@ function disiplin_kategori_harian(array $r, array $upacara): array
         'tidak_masuk' => 0,
         'lupa_absen' => 0,
         'tidak_apel' => 0,
+        'jenis_apel' => '',
         'telat90' => 0,
         'telat_kurang90' => 0,
         'cuti' => 0,
@@ -400,6 +401,7 @@ function disiplin_kategori_harian(array $r, array $upacara): array
         $melanggar = !$bebasApel && ($telat > 0 || $masuk === '');
         if ($melanggar) {
             $k['tidak_apel'] = 1;
+            $k['jenis_apel'] = $ikutUpacara ? 'Upacara' : ($ikutApel ? 'Apel' : 'Senam');
         }
     }
 

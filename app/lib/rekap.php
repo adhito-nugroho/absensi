@@ -26,7 +26,8 @@ const KOLOM_REKAP_TENGAH = [
  * Nomor (NO) dimulai ulang dari 1 untuk setiap pegawai.
  *
  * Kolom MASUK/KELUAR berisi jam bila ada; bila kosong diisi keterangan
- * kode ijin (mis. 'DL').
+ * kode ijin (mis. 'DL'). Hari kerja tanpa jam masuk & pulang dan tanpa
+ * ijin diisi 'LA'.
  */
 function ambil_rekap(PDO $pdo, string $bulan): array
 {
@@ -61,6 +62,11 @@ function ambil_rekap(PDO $pdo, string $bulan): array
         $keterangan = teks_keterangan($aturanIjin, $kode);
         $masuk = bersih($r['waktu_masuk']);
         $keluar = bersih($r['waktu_keluar']);
+        // Hari kerja tanpa jam masuk & pulang dan tanpa ijin -> LA.
+        if ($keterangan === '' && $masuk === '' && $keluar === ''
+            && !akhir_pekan(bersih($r['hari']))) {
+            $keterangan = 'LA';
+        }
 
         $hasil[] = [
             'NO' => $nomor,

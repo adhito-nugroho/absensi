@@ -8,12 +8,14 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
     <div class="page-eyebrow">Pengaturan</div>
     <h1 class="page-title">Bobot &amp; Rupiah</h1>
     <p class="page-description">
-      Pengaturan tanggal upacara, bobot serta nominal rupiah potongan, dan nilai perilaku berakhlak untuk Rekap Disiplin.
+      Pengaturan tanggal upacara, bobot serta nominal rupiah potongan, dan nilai perilaku berakhlak untuk Rekap
+      Disiplin.
     </p>
   </div>
   <a href="<?= e(url('disiplin', ['bulan' => $bulan])) ?>" class="btn btn-secondary">
     <?= ikon('disiplin', 'h-4 w-4') ?>
-    Lihat rekap <?= e(label_bulan((string) $bulan)) ?>
+    Lihat rekap
+    <?= e(label_bulan((string) $bulan)) ?>
   </a>
 </div>
 
@@ -33,9 +35,15 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
     <noscript><button type="submit" class="btn btn-secondary btn-sm">Terapkan</button></noscript>
   </form>
   <div class="flex flex-wrap gap-2 ml-auto">
-    <a href="#upacara" class="chip"><?= ikon('kalender', 'h-3.5 w-3.5') ?> Tanggal upacara</a>
-    <a href="#bobot" class="chip"><?= ikon('koin', 'h-3.5 w-3.5') ?> Bobot &amp; rupiah</a>
-    <a href="#berakhlak" class="chip"><?= ikon('user', 'h-3.5 w-3.5') ?> Perilaku berakhlak</a>
+    <a href="#upacara" class="chip">
+      <?= ikon('kalender', 'h-3.5 w-3.5') ?> Tanggal upacara
+    </a>
+    <a href="#bobot" class="chip">
+      <?= ikon('koin', 'h-3.5 w-3.5') ?> Bobot &amp; rupiah
+    </a>
+    <a href="#berakhlak" class="chip">
+      <?= ikon('user', 'h-3.5 w-3.5') ?> Perilaku berakhlak
+    </a>
   </div>
 </div>
 
@@ -45,7 +53,9 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
 <div id="upacara" class="card scroll-mt-24">
   <div class="card-header">
     <div>
-      <h2 class="section-title">Tanggal upacara &mdash; <?= e(label_bulan((string) $bulan)) ?></h2>
+      <h2 class="section-title">Tanggal upacara &mdash;
+        <?= e(label_bulan((string) $bulan)) ?>
+      </h2>
       <p class="help mt-0.5">
         Upacara tidak tentu tiap bulan. Tanggal di sini dipakai untuk menghitung
         kolom <b>Tidak apel/upacara/senam</b>.
@@ -67,7 +77,9 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
       <div>
         Tanggal berikut punya <b>lebih dari satu label upacara</b> di data mentah.
         Keterangan diambil dari label terbanyak; periksa bila perlu:
-        <b><?= e(implode(', ', array_column($upacara_ganda, 'tgl'))) ?></b>
+        <b>
+          <?= e(implode(', ', array_column($upacara_ganda, 'tgl'))) ?>
+        </b>
       </div>
     </div>
   <?php endif; ?>
@@ -100,10 +112,16 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
             <?php foreach ($upacara as $tgl => $r): ?>
               <tr>
                 <td class="whitespace-nowrap">
-                  <div class="font-medium text-slate-800"><?= e(label_tanggal_singkat((string) $tgl)) ?></div>
-                  <div class="text-[10px] text-slate-400"><?= e(substr((string) $tgl, 0, 4)) ?></div>
+                  <div class="font-medium text-slate-800">
+                    <?= e(label_tanggal_singkat((string) $tgl)) ?>
+                  </div>
+                  <div class="text-[10px] text-slate-400">
+                    <?= e(substr((string) $tgl, 0, 4)) ?>
+                  </div>
                 </td>
-                <td class="text-slate-600"><?= e(nama_hari((string) $tgl)) ?></td>
+                <td class="text-slate-600">
+                  <?= e(nama_hari((string) $tgl)) ?>
+                </td>
                 <td class="max-w-[320px] truncate text-slate-600" title="<?= e($r['keterangan']) ?>">
                   <?= e($r['keterangan']) ?>
                 </td>
@@ -114,7 +132,7 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
                 </td>
                 <td class="text-right">
                   <form method="post" action="<?= e(url('disiplin_setting')) ?>"
-                        data-confirm="Hapus tanggal upacara <?= e((string) $tgl) ?>?">
+                    data-confirm="Hapus tanggal upacara <?= e((string) $tgl) ?>?">
                     <input type="hidden" name="bulan" value="<?= e($bulan) ?>">
                     <input type="hidden" name="aksi" value="upacara_hapus">
                     <input type="hidden" name="tgl_upacara" value="<?= e($tgl) ?>">
@@ -132,7 +150,9 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
       <?php if ($belumDipakai): ?>
         <p class="help mt-2">
           Terdeteksi di workcode tetapi belum ditambahkan:
-          <b><?= e(implode(', ', $belumDipakai)) ?></b>
+          <b>
+            <?= e(implode(', ', $belumDipakai)) ?>
+          </b>
         </p>
       <?php endif; ?>
     </div>
@@ -147,15 +167,16 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
           <select id="tgl_upacara" name="tgl_upacara" required class="select select-sm">
             <?php foreach ($semua_tanggal as $t): ?>
               <option value="<?= e($t) ?>" <?= isset($upacara[$t]) ? 'disabled' : '' ?>>
-                <?= e(label_tanggal_singkat($t)) ?> (<?= e(nama_hari($t)) ?>)<?= isset($upacara[$t]) ? ' - sudah ada' : '' ?>
+                <?= e(label_tanggal_singkat($t)) ?> (
+                <?= e(nama_hari($t)) ?>)
+                <?= isset($upacara[$t]) ? ' - sudah ada' : '' ?>
               </option>
             <?php endforeach; ?>
           </select>
         </div>
         <div>
           <label for="ket_upacara" class="label">Keterangan</label>
-          <input id="ket_upacara" type="text" name="ket_upacara" placeholder="Upacara HUT ..."
-                 class="input input-sm">
+          <input id="ket_upacara" type="text" name="ket_upacara" placeholder="Upacara HUT ..." class="input input-sm">
         </div>
         <button type="submit" class="btn btn-primary btn-sm w-full">
           <?= ikon('plus', 'h-3.5 w-3.5') ?> Tambah tanggal
@@ -183,7 +204,9 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
           Aplikasi tidak mengarang nilai.
         </p>
       </div>
-      <span class="badge badge-slate"><?= count($setting_def) ?> parameter</span>
+      <span class="badge badge-slate">
+        <?= count($setting_def) ?> parameter
+      </span>
     </div>
     <div class="card-body">
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -196,10 +219,11 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
             <div class="input-group">
               <input type="hidden" name="kunci[]" value="<?= e($kunci) ?>">
               <input id="nilai_<?= e($kunci) ?>" type="text" name="nilai_<?= e($kunci) ?>"
-                     value="<?= e($setting[$kunci] ?? $default) ?>"
-                     inputmode="<?= $satuan === 'Rp' ? 'numeric' : 'decimal' ?>"
-                     class="input input-sm pr-10 tabular-nums">
-              <span class="input-suffix"><?= e($satuan) ?></span>
+                value="<?= e($setting[$kunci] ?? $default) ?>" inputmode="<?= $satuan === 'Rp' ? 'numeric' : 'decimal' ?>"
+                class="input input-sm pr-10 tabular-nums">
+              <span class="input-suffix">
+                <?= e($satuan) ?>
+              </span>
             </div>
           </div>
         <?php endforeach; ?>
@@ -248,25 +272,25 @@ $belumDipakai = array_diff(array_keys($upacara_auto), array_keys($upacara));
               <td class="whitespace-nowrap">
                 <input type="hidden" name="nip[]" value="<?= e($p['nip']) ?>">
                 <div class="flex items-center gap-2">
-                  <span class="avatar avatar-sm" title="NIP <?= e($p['nip']) ?>"><?= e(avatar_nip((string) $p['nip'], (string) $p['nama'])) ?></span>
-                  <span class="font-medium text-slate-700"><?= e($p['nama']) ?></span>
+                  <span class="avatar avatar-sm" title="NIP <?= e($p['nip']) ?>">
+                    <?= e(avatar_nip((string) $p['nip'], (string) $p['nama'])) ?>
+                  </span>
+                  <span class="font-medium text-slate-700">
+                    <?= e($p['nama']) ?>
+                  </span>
                 </div>
               </td>
               <td>
-                <input type="text" name="kriteria_<?= e($p['nip']) ?>"
-                       value="<?= e($p['berakhlak_kriteria'] ?? '') ?>"
-                       placeholder="Contoh: apel pagi tepat waktu"
-                       class="input input-sm">
+                <input type="text" name="kriteria_<?= e($p['nip']) ?>" value="<?= e($p['berakhlak_kriteria'] ?? '') ?>"
+                  placeholder="Contoh: apel pagi tepat waktu" class="input input-sm">
               </td>
               <td>
-                <input type="text" name="bobot_<?= e($p['nip']) ?>"
-                       value="<?= e($p['berakhlak_bobot'] ?? '') ?>" inputmode="decimal"
-                       class="input input-sm tabular-nums">
+                <input type="text" name="bobot_<?= e($p['nip']) ?>" value="<?= e($p['berakhlak_bobot'] ?? '') ?>"
+                  inputmode="decimal" class="input input-sm tabular-nums">
               </td>
               <td>
-                <input type="text" name="rupiah_<?= e($p['nip']) ?>"
-                       value="<?= e($p['berakhlak_rupiah'] ?? '') ?>" inputmode="numeric"
-                       class="input input-sm tabular-nums">
+                <input type="text" name="rupiah_<?= e($p['nip']) ?>" value="<?= e($p['berakhlak_rupiah'] ?? '') ?>"
+                  inputmode="numeric" class="input input-sm tabular-nums">
               </td>
             </tr>
           <?php endforeach; ?>

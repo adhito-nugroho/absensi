@@ -94,9 +94,9 @@ const ATURAN_UJI = [
     'DLLK-S' => ['arti' => 'DLLK-S', 'menit' => 0, 'syarat' => 'selalu', 'keterangan' => 'DL'],
     'DLDK-S' => ['arti' => 'DLDK-S', 'menit' => 510, 'syarat' => 'selalu', 'keterangan' => 'DL'],
     'DLDK-P' => ['arti' => 'DLDK-P', 'menit' => 510, 'syarat' => 'selalu', 'keterangan' => 'DL'],
-    'KTL' => ['arti' => 'KTL', 'menit' => 0, 'syarat' => 'selalu', 'keterangan' => 'KTL'],
-    'KTL-S' => ['arti' => 'KTL-S', 'menit' => 510, 'syarat' => 'ada_timestamp', 'keterangan' => 'KTL'],
-    'LA' => ['arti' => 'LA', 'menit' => 510, 'syarat' => 'selalu', 'keterangan' => 'LA'],
+    'KTL' => ['arti' => 'KTL', 'menit' => 0, 'syarat' => 'selalu', 'keterangan' => 'DL'],
+    'KTL-S' => ['arti' => 'KTL-S', 'menit' => 510, 'syarat' => 'ada_timestamp', 'keterangan' => 'DL'],
+    'LA' => ['arti' => 'LA', 'menit' => 510, 'syarat' => 'selalu', 'keterangan' => 'LA(Suket)'],
     'CS' => ['arti' => 'CS', 'menit' => 450, 'syarat' => 'selalu', 'keterangan' => 'CS'],
 ];
 
@@ -314,6 +314,22 @@ cek_sama('keterangan: DLLK sebagian keluar DL', 'DL',
     $peta['SOIMAN SST|2026-11-02']['KELUAR']);
 cek_sama('keterangan: tanpa ijin jam tampil', '06:53',
     $peta['SOIMAN SST|2026-11-04']['MASUK']);
+cek_sama('keterangan: KTL kosong dua-duanya -> DL', 'DL',
+    $peta['SOFYAN SUHARDIONO S.P.|2026-11-10']['MASUK']);
+cek_sama('keterangan: KTL keluar -> DL', 'DL',
+    $peta['SOFYAN SUHARDIONO S.P.|2026-11-10']['KELUAR']);
+cek_sama('keterangan: KTL-S sebagian keluar -> DL', 'DL',
+    $peta['SOFYAN SUHARDIONO S.P.|2026-11-24']['KELUAR']);
+cek_sama('keterangan: kerja kosong dua-duanya -> LA', 'LA',
+    $peta['SOFYAN SUHARDIONO S.P.|2026-11-04']['MASUK']);
+cek_sama('keterangan: kerja kosong dua-duanya keluar LA', 'LA',
+    $peta['SOFYAN SUHARDIONO S.P.|2026-11-04']['KELUAR']);
+cek_sama('keterangan: akhir pekan tetap kosong', '',
+    $peta['SARPAN S.P.|2026-11-01']['MASUK']);
+cek_sama('keterangan: LA dengan suket masuk kosong -> LA(Suket)', 'LA(Suket)',
+    $peta['MUSTIKA WAHAMALATUL GINA|2026-11-02']['MASUK']);
+cek_sama('keterangan: LA dengan suket keluar kosong -> LA(Suket)', 'LA(Suket)',
+    $peta['MUHAMMAD SAUQI AL BANA|2026-11-06']['KELUAR']);
 
 // ===================================================================
 // 10. Parity terhadap acuan Python
