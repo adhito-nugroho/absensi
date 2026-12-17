@@ -326,6 +326,10 @@ cek_sama('keterangan: kerja kosong dua-duanya keluar LA', 'LA',
     $peta['SOFYAN SUHARDIONO S.P.|2026-11-04']['KELUAR']);
 cek_sama('keterangan: akhir pekan tetap kosong', '',
     $peta['SARPAN S.P.|2026-11-01']['MASUK']);
+cek_sama('keterangan: keluar kosong tanpa ijin -> LA', 'LA',
+    $peta['DEDI JUNAEDI|2026-11-05']['KELUAR']);
+cek_sama('keterangan: masuk kosong tanpa ijin -> LA', 'LA',
+    $peta['GISKA PUTRI ALISTA A.Md.|2026-11-10']['MASUK']);
 cek_sama('keterangan: LA dengan suket masuk kosong -> LA(Suket)', 'LA(Suket)',
     $peta['MUSTIKA WAHAMALATUL GINA|2026-11-02']['MASUK']);
 cek_sama('keterangan: LA dengan suket keluar kosong -> LA(Suket)', 'LA(Suket)',
