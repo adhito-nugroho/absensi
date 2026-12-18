@@ -330,8 +330,8 @@ cek_sama('keterangan: keluar kosong tanpa ijin -> LA', 'LA',
     $peta['DEDI JUNAEDI|2026-11-05']['KELUAR']);
 cek_sama('keterangan: masuk kosong tanpa ijin -> LA', 'LA',
     $peta['GISKA PUTRI ALISTA A.Md.|2026-11-10']['MASUK']);
-cek_sama('keterangan: IJIN KTL tampil sebagai DL',
-    'DL - Mengikuti kaji tiru pengelolaan usaha bagi KTH di CDK Wilayah Malang',
+cek_sama('keterangan: IJIN tetap teks persis CSV',
+    'KTL - Mengikuti kaji tiru pengelolaan usaha bagi KTH di CDK Wilayah Malang',
     $peta['AKHMAD BISRI S.P.|2026-11-13']['IJIN']);
 cek_sama('keterangan: LA dengan suket masuk kosong -> LA(Suket)', 'LA(Suket)',
     $peta['MUSTIKA WAHAMALATUL GINA|2026-11-02']['MASUK']);
@@ -423,8 +423,8 @@ if ($zip->open($tmpXlsx) === true) {
     cek('excel: sharedStrings ada', $shared !== false);
     cek('excel: header di baris 5', $sheet !== false && str_contains($sheet, '<row r="5"'));
     cek('excel: memuat teks DL', $shared !== false && str_contains($shared, '>DL<'));
-    cek('excel: IJIN KTL dipetakan jadi DL', $shared !== false
-        && str_contains($shared, 'DL - Mengikuti kaji tiru pengelolaan usaha bagi KTH di CDK Wilayah Malang'));
+    cek('excel: IJIN tetap teks persis CSV', $shared !== false
+        && str_contains($shared, 'KTL - Mengikuti kaji tiru pengelolaan usaha bagi KTH di CDK Wilayah Malang'));
 
     // --- Border & kerapian tabel ---
     // Setiap baris data WAJIB punya jumlah sel penuh dan semuanya ber-style

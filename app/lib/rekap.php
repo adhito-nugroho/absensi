@@ -77,7 +77,7 @@ function ambil_rekap(PDO $pdo, string $bulan): array
             'MASUK' => $masuk !== '' ? $masuk : $keterangan,
             'SIANG' => $r['waktu_siang'],
             'KELUAR' => $keluar !== '' ? $keluar : $keterangan,
-            'IJIN' => teks_ijin_tampil($aturanIjin, $r['ijin']),
+            'IJIN' => $r['ijin'],
             'MENIT TERLAMBAT' => $r['menit_terlambat'],
             'TOLERANSI GANTI' => $r['toleransi_ganti'] === null ? '' : $r['toleransi_ganti'],
             'DIHITUNG TERLAMBAT MENIT FLEXI' =>
