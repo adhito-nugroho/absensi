@@ -7,7 +7,7 @@
         "lupa_absen": 38,
         "tidak_apel": 18,
         "hari_ge90": 0,
-        "menit_kurang90": 464,
+        "menit_kurang90": 181,
         "hari_cuti": 8
     },
     "baris": [
@@ -43,8 +43,8 @@
             "lupa_absen": 0,
             "tidak_apel": 1,
             "hari_ge90": 0,
-            "hari_kurang90": 1,
-            "menit_kurang90": 2,
+            "hari_kurang90": 0,
+            "menit_kurang90": 0,
             "hari_cuti": 0
         },
         {
@@ -79,8 +79,8 @@
             "lupa_absen": 4,
             "tidak_apel": 1,
             "hari_ge90": 0,
-            "hari_kurang90": 2,
-            "menit_kurang90": 8,
+            "hari_kurang90": 0,
+            "menit_kurang90": 0,
             "hari_cuti": 0
         },
         {
@@ -116,7 +116,7 @@
             "tidak_apel": 4,
             "hari_ge90": 0,
             "hari_kurang90": 1,
-            "menit_kurang90": 39,
+            "menit_kurang90": 23,
             "hari_cuti": 0
         },
         {
@@ -176,7 +176,7 @@
             "tidak_apel": 3,
             "hari_ge90": 0,
             "hari_kurang90": 4,
-            "menit_kurang90": 193,
+            "menit_kurang90": 103,
             "hari_cuti": 0
         },
         {
@@ -247,8 +247,8 @@
             "lupa_absen": 0,
             "tidak_apel": 0,
             "hari_ge90": 0,
-            "hari_kurang90": 1,
-            "menit_kurang90": 1,
+            "hari_kurang90": 0,
+            "menit_kurang90": 0,
             "hari_cuti": 0
         },
         {
@@ -331,8 +331,8 @@
             "lupa_absen": 2,
             "tidak_apel": 3,
             "hari_ge90": 0,
-            "hari_kurang90": 3,
-            "menit_kurang90": 66,
+            "hari_kurang90": 1,
+            "menit_kurang90": 29,
             "hari_cuti": 0
         },
         {
@@ -344,7 +344,7 @@
             "tidak_apel": 1,
             "hari_ge90": 0,
             "hari_kurang90": 1,
-            "menit_kurang90": 51,
+            "menit_kurang90": 21,
             "hari_cuti": 0
         },
         {
@@ -367,8 +367,8 @@
             "lupa_absen": 0,
             "tidak_apel": 4,
             "hari_ge90": 0,
-            "hari_kurang90": 9,
-            "menit_kurang90": 104,
+            "hari_kurang90": 1,
+            "menit_kurang90": 5,
             "hari_cuti": 0
         },
         {
@@ -420,5 +420,5 @@
             "hari_cuti": 0
         }
     ],
-    "sha256": "84dd34106a9d21eb0a434db3e01c218138854bc3a0abe5c6454b56fee4ea1dde"
+    "sha256": "36c0fe0b88977e56cc3e74969b417ee6332e23954665c215313aaa8571273b73"
 }

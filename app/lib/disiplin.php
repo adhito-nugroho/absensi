@@ -200,7 +200,7 @@ function disiplin_hitung(PDO $pdo, string $bulan): array
 
     $sql = "SELECT h.nip, COALESCE(p.nama, m.nama_pegawai) AS nama,
                    m.tgl, m.hari, m.waktu_masuk, m.waktu_keluar, m.ijin, m.ijin_approve,
-                   h.menit_terlambat, h.durasi_pulang_cepat,
+                   h.menit_terlambat, h.dihitung_terlambat, h.durasi_pulang_cepat,
                    COALESCE(p.urutan, 0) AS urutan
             FROM absensi_hitung h
             JOIN absensi_mentah m ON m.nip = h.nip AND m.tgl = h.tgl
@@ -253,6 +253,9 @@ function disiplin_hitung(PDO $pdo, string $bulan): array
         $adaIjin = $kode !== '' && $r['ijin_approve'] === 'Approve';
         $bebasApel = bebas_apel($kode, (string) $r['ijin_approve']);
         $telat = (int) $r['menit_terlambat'];
+        // Kategori keterlambatan memakai dasar DIHITUNG TERLAMBAT MENIT FLEXI
+        // (sudah memperhitungkan toleransi ganti).
+        $telatFlexi = max(0, (int) ($r['dihitung_terlambat'] ?? 0));
         $pulangCepat = $r['durasi_pulang_cepat'] === null ? 0 : (int) $r['durasi_pulang_cepat'];
 
         // 1 & 2: tanpa keterangan / lupa absen
@@ -291,7 +294,7 @@ function disiplin_hitung(PDO $pdo, string $bulan): array
 
         // 4 & 5: keterlambatan + pulang mendahului
         if (!$adaIjin) {
-            $total = $telat + $pulangCepat;
+            $total = $telatFlexi + $pulangCepat;
             if ($total > 0 && $total >= 90) {
                 $k['hari_ge90']++;
                 $k['rincian_telat'][] = ['tgl' => $r['tgl'], 'total' => $total,
@@ -385,6 +388,13 @@ function disiplin_kategori_harian(array $r, array $upacara): array
     $adaIjin = $kode !== '' && ($r['ijin_approve'] ?? '') === 'Approve';
     $bebasApel = bebas_apel($kode, (string) ($r['ijin_approve'] ?? ''));
     $telat = (int) ($r['menit_terlambat'] ?? 0);
+    if (array_key_exists('terlambat_flexi', $r)) {
+        $telatFlexi = max(0, (int) ($r['terlambat_flexi'] ?? 0));
+    } elseif (array_key_exists('dihitung_terlambat', $r)) {
+        $telatFlexi = max(0, (int) ($r['dihitung_terlambat'] ?? 0));
+    } else {
+        $telatFlexi = $telat;
+    }
     $pulangCepat = ($r['durasi_pulang_cepat'] ?? null) === null
         ? 0 : (int) $r['durasi_pulang_cepat'];
 
@@ -405,9 +415,9 @@ function disiplin_kategori_harian(array $r, array $upacara): array
         }
     }
 
-    // 4 & 5: keterlambatan + pulang mendahului.
+    // 4 & 5: keterlambatan + pulang mendahului (dasar: DIHITUNG TERLAMBAT MENIT FLEXI).
     if (!$adaIjin) {
-        $total = $telat + $pulangCepat;
+        $total = $telatFlexi + $pulangCepat;
         if ($total > 0 && $total >= 90) {
             $k['telat90'] = 1;
         } elseif ($total > 0) {

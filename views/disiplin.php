@@ -562,7 +562,7 @@ $rpClass = $semuaRupiahNol ? 'hidden' : '';
       var ijin = ijinTeks
         ? '<span class="badge badge-slate" title="' + esc(r.ijin) + '">' + esc(ijinTeks) + '</span>'
         : '<span class="text-slate-300">&mdash;</span>';
-      var rincianTelat = 'telat ' + (parseInt(r.menit_terlambat, 10) || 0)
+      var rincianTelat = 'telat flexi ' + (parseInt(r.terlambat_flexi, 10) || 0)
         + ' mnt + pulang cepat ' + (parseInt(r.durasi_pulang_cepat, 10) || 0) + ' mnt';
       var apelJudul = k.jenis_apel
         ? (k.jenis_apel + ' — ' + r.hari + ' ' + String(r.tgl || '').slice(5)

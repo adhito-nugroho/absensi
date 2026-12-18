@@ -106,7 +106,7 @@ cek_sama('disiplin: total lupa absen = 38', 38, $total['lupa_absen']);
 cek_sama('disiplin: tidak masuk selalu 0 (semua jadi lupa absen)', 0,
     $total['tidak_masuk']);
 cek_sama('disiplin: total tidak apel = 18', 18, $total['tidak_apel']);
-cek_sama('disiplin: total menit < 90 = 464', 464, $total['menit_kurang90']);
+cek_sama('disiplin: total menit < 90 = 181 (dasar flexi)', 181, $total['menit_kurang90']);
 cek_sama('disiplin: total hari cuti = 8 (akhir pekan tidak dihitung)', 8,
     $total['hari_cuti']);
 
@@ -120,8 +120,8 @@ cek_sama('SOFYAN lupa absen = 15 (6x2 + 3x1)', 15,
     $per['SOFYAN SUHARDIONO S.P.']['lupa_absen']);
 // SARPAN: 1 kosong total (x2) + 3 absen sebagian = 5
 cek_sama('SARPAN lupa absen = 5 (1x2 + 3x1)', 5, $per['SARPAN S.P.']['lupa_absen']);
-cek_sama('JUMAIDI menit < 90 = 193', 193, $per['JUMAIDI']['menit_kurang90']);
-cek_sama('ADI MUHAMMAD menit < 90 = 104', 104,
+cek_sama('JUMAIDI menit < 90 = 103', 103, $per['JUMAIDI']['menit_kurang90']);
+cek_sama('ADI MUHAMMAD menit < 90 = 5', 5,
     $per['ADI MUHAMMAD NURSYAHID']['menit_kurang90']);
 
 // Jumlah hari yang punya lupa absen (bukan jumlah kali)

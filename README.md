@@ -51,7 +51,7 @@ Halaman **Disiplin** menghitung 7 kategori pengurangan mengikuti borang kantor:
 | Tidak masuk tanpa keterangan | **Selalu 0** — hari kosong total dihitung sebagai 2x lupa absen (lihat bawah) |
 | Lupa absen tanpa pernyataan TTD | Hari kerja tanpa kode ijin. Dihitung **per jam yang tidak tercatat**: tidak absen masuk = 1, tidak absen pulang = 1, kosong total = **2** |
 | Tidak Apel/Upacara/Senam | Senin (apel), Rabu (senam), + tanggal upacara. Terlambat **atau** tidak ada jam masuk |
-| Telat &ge; 90 menit/hari | Keterlambatan datang + pulang mendahului, total &ge; 90 menit dalam satu hari |
+| Telat &ge; 90 menit/hari | Keterlambatan datang + pulang mendahului, dasar **DIHITUNG TERLAMBAT MENIT FLEXI**, total &ge; 90 menit dalam satu hari |
 | Telat &lt; 90 menit (akumulasi) | Hal sama, total &lt; 90 menit; **menitnya diakumulasi** sebulan |
 | Cuti di luar cuti tahunan | Kode `CS`, `CM`, `CT` |
 | Perilaku berakhlak | Diisi manual per pegawai |
@@ -89,7 +89,7 @@ Hasil untuk data contoh November 2026:
 | Lupa absen tanpa pernyataan TTD | **38 kali** (20 hari absen sebagian + 9 hari kosong total x2) |
 | Tidak apel/upacara/senam | 21 |
 | Telat &ge; 90 menit/hari | 0 |
-| Telat &lt; 90 menit (akumulasi) | 464 menit |
+| Telat &lt; 90 menit (akumulasi) | 181 menit |
 | Cuti di luar cuti tahunan | 8 hari |
 
 Ekspor Excel mengikuti borang: header kuning dua baris berkelompok (merge),
